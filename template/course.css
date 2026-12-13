@@ -156,8 +156,9 @@ header .pills { margin: 1.2rem 0 2.5rem }
 .panel [aria-current] { color: var(--text); font-weight: 600 }
 
 /* Listening */
-::highlight(sentence) { background-color: var(--line) }
-::highlight(word) { background-color: var(--strong); color: var(--on-strong) }
+/* Off: the voice still plays, the page still follows it and a click still plays a sentence, but nothing lights up. */
+:root:not([data-highlight=off]) ::highlight(sentence) { background-color: var(--line) }
+:root:not([data-highlight=off]) ::highlight(word) { background-color: var(--strong); color: var(--on-strong) }
 .timeline { width: clamp(5rem, 16vw, 12rem); height: 1.5rem; margin: 0; appearance: none; background: none; cursor: pointer }
 .timeline::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--done, 0%), var(--line) 0) }
 .timeline::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--done, 0%), var(--line) 0) }
@@ -171,7 +172,9 @@ body:not(.listening) .player > :not(.loading), .listening .loading { display: no
 .loading::after { content: " " attr(data-percent) }
 /* With word sync on, a click plays that sentence, so text cannot be selected. */
 .listening.synced article { -webkit-user-select: none; user-select: none }
-.player .sync { display: grid; place-items: center }
+.player :is(.sync, .lit) { display: grid; place-items: center }
+.lit[aria-pressed=true] rect { fill: var(--strong); stroke: var(--strong) }
+.lit[aria-pressed=true] path { stroke: var(--on-strong) }
 .player button { min-width: 2.75rem; height: 2.75rem; border-radius: 99px; cursor: pointer }
 .player button:hover { background: var(--hover) }
 .player .play { display: grid; place-items: center; background: var(--strong); color: var(--on-strong) }
@@ -233,4 +236,6 @@ html:has(dialog[open]) { overflow: hidden }
   .lesson main { padding-top: 2rem }
   .pager { grid-template-columns: 1fr }
 }
+/* Small phones: the player has six parts and must still fit. */
+@media (max-width: 26rem) { .player { gap: .15rem; padding-inline: .3rem; font-size: .8rem } .player button:not(.play) { min-width: 2.25rem } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { animation: none !important; transition: none !important } }

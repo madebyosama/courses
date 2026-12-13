@@ -129,7 +129,7 @@ Any contrast checker works, such as the one in Chrome's DevTools colour picker, 
 | `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear` | Home page |
 | `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `pager`, `next` | Lesson page |
 | `progress`, `parts`, `rail`, `sub`, `on`, `panel` | Reading progress and contents |
-| `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `speed`, `audio-on`, `listening`, `synced` | Theme and audio |
+| `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Theme and audio |
 | `lightbox`, `stage`, `zoomed`, `tools`, `in`, `out`, `close`, `prev`, `forward` | Image viewer |
 | `lock` | Password page |
 | `scrolling` | Scrollbars |

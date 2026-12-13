@@ -41,7 +41,7 @@ const page = (title, body) => `<!DOCTYPE html>
 <html lang="${esc(course.lang ?? 'en')}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(title)}</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/course.css">
-<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''</script></head>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''; document.documentElement.dataset.highlight = localStorage.getItem('highlight') ?? ''</script></head>
 ${body.replace('</body>', () => '<button class="theme" aria-label="Dark mode"></button></body>')}
 <script>${readFileSync('course.js', 'utf8')}</script>
 </html>
@@ -125,7 +125,7 @@ const HEADPHONES = icon('<g fill="currentColor"><path fill-rule="evenodd" clip-r
 const SYNC = icon('<g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 3.11 16.44 3.11 16.44M3.11 16.44H7.63M3.11 16.44V21.44M2 12C2 6.48 6.44 2 12 2C18.67 2 22 7.56 22 7.56M22 7.56V2.56M22 7.56H17.56"/></g>')
 const PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2v14l12-7z"/><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg>'
 const audioPlayer = (file, sync) => `<button class="listen" aria-label="Audio" aria-pressed="false">${HEADPHONES}</button>
-<div class="player"><p class="loading" role="status"></p><button class="play" aria-label="Play">${PLAY}</button><input class="timeline" type="range" min="0" max="${sync?.seconds ?? 0}" step="0.1" value="0" aria-label="Audio position"><span class="clock"></span>${sync ? `<button class="sync" aria-label="Go to the spoken word" title="Go to the spoken word">${SYNC}</button>` : ''}<button class="speed" title="Playback speed"></button></div>
+<div class="player"><p class="loading" role="status"></p><button class="play" aria-label="Play">${PLAY}</button><input class="timeline" type="range" min="0" max="${sync?.seconds ?? 0}" step="0.1" value="0" aria-label="Audio position"><span class="clock"></span>${sync ? `<button class="sync" aria-label="Go to the spoken word" title="Go to the spoken word">${SYNC}</button><button class="lit" aria-label="Highlight words" title="Highlight words"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="16.5" height="14.5" rx="3"/><path d="M6.5 13.5 10 6l3.5 7.5M7.7 11h4.6"/></svg></button>` : ''}<button class="speed" title="Playback speed"></button></div>
 <audio data-file="${file}"></audio>${sync ? `<script type="application/json" id="words">${JSON.stringify(sync)}</script>` : ''}`
 
 function player(slug, main) {

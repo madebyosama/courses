@@ -230,7 +230,16 @@ function player(audio) {
     body.classList.toggle('synced', !!starts)
     paint()
   }
-  if (starts) $('.sync').onclick = () => { following = true; goTo(words[Math.max(current, 0)]) }
+  if (starts) {
+    $('.sync').onclick = () => { following = true; goTo(words[Math.max(current, 0)]) }
+    const lit = $('.lit'), paintLit = () => lit.setAttribute('aria-pressed', root.dataset.highlight !== 'off')
+    lit.onclick = () => {
+      root.dataset.highlight = root.dataset.highlight === 'off' ? '' : 'off'
+      localStorage.setItem('highlight', root.dataset.highlight)
+      paintLit()
+    }
+    paintLit()
+  }
 
   play.onclick = () => audio.paused ? audio.play() : audio.pause()
   audio.onplay = () => { following = true; play.setAttribute('aria-label', 'Pause'); play.classList.add('on'); tick() }

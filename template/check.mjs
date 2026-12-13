@@ -83,6 +83,7 @@ try {
   for (const f of pages) if (readFileSync(OUT + f, 'utf8').includes('id="words"')) synced.push(f)
   if (synced.length) {
     p = await open(synced[0])
+    assert(!(await p.locator('.lit').isVisible()), 'the highlight button shows before audio is on')
     await p.click('.listen')
     await p.waitForSelector('body.listening.synced', { timeout: 15000 })
     await p.click('.play')
@@ -98,6 +99,31 @@ try {
     await p.waitForTimeout(300)
     assert(await p.evaluate(t => document.querySelector('audio').currentTime > t + 1, s.time), `${synced[0]}: clicking a sentence did not move the audio`)
     ok(`AI audio plays, lights up words and follows clicks (${synced.length} pages have it)`)
+
+    const colours = () => p.locator('article').evaluate(e => ['word', 'sentence'].map(h => getComputedStyle(e, `::highlight(${h})`).backgroundColor))
+    const lit = await colours()
+    await p.click('.lit')
+    await p.reload()
+    await p.click('.listen')
+    await p.waitForSelector('body.listening.synced', { timeout: 15000 })
+    assert((await colours()).every((c, i) => c !== lit[i]), 'words or hovered sentences still light up with highlighting off')
+    assert.equal(await p.getAttribute('.lit', 'aria-pressed'), 'false')
+    await p.click('.play')
+    await p.waitForTimeout(1500)
+    assert(await p.evaluate(() => document.querySelector('audio').currentTime > .5), 'audio did not play with highlighting off')
+    await p.screenshot({ path: SHOTS + 'audio-highlight-off.png' })
+    await p.setViewportSize({ width: 320, height: 640 })
+    const bar = await p.evaluate(() => {
+      document.querySelector('audio').pause()
+      document.querySelector('.clock').textContent = '12:34 / 15:00'
+      document.querySelector('.speed').textContent = '1.25×'
+      const { left, right } = document.querySelector('.player').getBoundingClientRect()
+      return { left, right, width: innerWidth }
+    })
+    assert(bar.left >= 0 && bar.right <= bar.width, 'the player is wider than a small phone')
+    await p.click('.lit')
+    assert.deepEqual(await colours(), lit, 'highlighting did not come back')
+    ok('highlight button shows only with audio on, is remembered, and comes back')
   } else console.log('--  no page has AI audio yet (npm run audio)')
 
   // A lesson with a recording: plays, no highlighting.

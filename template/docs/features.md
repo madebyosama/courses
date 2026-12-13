@@ -45,6 +45,7 @@ Two kinds of audio. A lesson has at most one.
 | File | `course/media/<slug>.m4a` + `<slug>.json`, made by `npm run audio` | `course/media/<slug>.recording.m4a` or `.mp3`, made by you |
 | Play, pause, timeline, time, speed | Yes | Yes |
 | Each word lights up as spoken | Yes | No |
+| Button in the player turns the lit words and the shading under the pointer off or on; remembered on every page | Yes | No |
 | Point at a sentence, click to hear it from there | Yes | No |
 | Page follows the voice; sync button jumps back | Yes | No |
 | Text selectable while listening | No (clicks play sentences) | Yes |

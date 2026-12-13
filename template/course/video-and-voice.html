@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Video and your own voice · Course Template</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/course.css">
-<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''</script></head>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''; document.documentElement.dataset.highlight = localStorage.getItem('highlight') ?? ''</script></head>
 <body class="lesson" data-lesson="video-and-voice"><div class="progress" aria-hidden="true"></div>
 <nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">Course Template</a><div class="toc-list"><h2>Level 1:</h2><ol><li><a href="welcome.html" data-slug="welcome">Welcome</a></li><li><a href="pictures.html" data-slug="pictures">Pictures and diagrams</a></li></ol><h2>Level 2:</h2><ol><li><a href="video-and-voice.html" data-slug="video-and-voice" aria-current="page">Video and your own voice</a></li><li><a href="listen-along.html" data-slug="listen-along">Listen along</a></li></ol><h2>Level 3:</h2><ol><li><a href="make-it-yours.html" data-slug="make-it-yours">Make it yours</a></li></ol><h2>Summary</h2><ol><li><a href="summary.html" data-slug="summary">Course summary</a></li></ol></div></nav>
 <button class="toc-toggle" aria-label="Lessons sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
@@ -262,7 +262,16 @@ function player(audio) {
     body.classList.toggle('synced', !!starts)
     paint()
   }
-  if (starts) $('.sync').onclick = () => { following = true; goTo(words[Math.max(current, 0)]) }
+  if (starts) {
+    $('.sync').onclick = () => { following = true; goTo(words[Math.max(current, 0)]) }
+    const lit = $('.lit'), paintLit = () => lit.setAttribute('aria-pressed', root.dataset.highlight !== 'off')
+    lit.onclick = () => {
+      root.dataset.highlight = root.dataset.highlight === 'off' ? '' : 'off'
+      localStorage.setItem('highlight', root.dataset.highlight)
+      paintLit()
+    }
+    paintLit()
+  }
 
   play.onclick = () => audio.paused ? audio.play() : audio.pause()
   audio.onplay = () => { following = true; play.setAttribute('aria-label', 'Pause'); play.classList.add('on'); tick() }
