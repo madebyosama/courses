@@ -64,6 +64,7 @@ body { min-height: 100dvh; background: var(--bg); color: var(--text); font: 1rem
 a { color: inherit; text-decoration: inherit }
 button, input { font: inherit; color: inherit; background: none }
 ol, ul { list-style: none }
+[hidden] { display: none !important }
 img, video, iframe { display: block; max-width: 100%; height: auto }
 h1, h2, h3, h4, h5 { font-size: inherit; font-weight: inherit }
 table { border-collapse: collapse }
@@ -76,11 +77,11 @@ table { border-collapse: collapse }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: transparent transparent } .scrolling { scrollbar-color: var(--accent) transparent } }
 
-.theme, .listen, .toc-toggle, .larger, .reset { position: fixed; z-index: 30; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); cursor: pointer }
+.theme, .listen, .toc-toggle, .larger, .reset, .find { position: fixed; z-index: 30; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); cursor: pointer }
 .larger, .reset { right: 4rem }
-.listen, .toc-toggle { right: 7rem }
+.listen, .toc-toggle, .find { right: 7rem }
 :is(.listen, .larger)[aria-pressed=true] { background: var(--strong); color: var(--on-strong) }
-.theme:hover, .toc-toggle:hover, .reset:hover, :is(.listen, .larger):not([aria-pressed=true]):hover { background: var(--hover) }
+.theme:hover, .toc-toggle:hover, .reset:hover, .find:not(.open):hover, :is(.listen, .larger):not([aria-pressed=true]):hover { background: var(--hover) }
 .theme::before { content: ""; width: 1rem; height: 1rem; border: 2px solid; border-radius: 99px; background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
 
 /* Pills: level and reading time, on cards and lesson headers. */
@@ -99,6 +100,19 @@ table { border-collapse: collapse }
 .hero img { width: 4rem; height: 4rem; margin-bottom: .75rem; animation: float 7s ease-in-out infinite }
 .hero h1 { font: var(--heading-weight) clamp(3rem, 9vw, 4.5rem)/1.02 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
 .hero p { max-width: 42rem; margin-top: 1.25rem; color: var(--muted); font-size: clamp(1.125rem, 2.5vw, 1.25rem); line-height: 1.55 }
+/* Search: a round button that grows to the left into a text box. */
+.find { display: flex; transition: width .2s }
+.find.open { width: min(20rem, 100vw - 9rem); cursor: auto }
+.find button { flex: 0 0 calc(2.5rem - 2px); display: grid; place-items: center; border-radius: 99px; cursor: pointer }
+.find input { flex: 1; min-width: 0; visibility: hidden; outline: none }
+.find.open input { visibility: visible; padding-left: 1rem }
+.find:has(input:focus) { outline: 2px solid var(--accent); outline-offset: 2px }
+.hero .found:empty { margin: 0 }
+.find .found { align-self: center; color: var(--muted); font-size: .85rem; white-space: nowrap }
+/* Left of the audio button, or in its place on a page without audio. */
+.lesson:has(.listen) .find { right: 10rem }
+.continue { max-width: 100%; margin-top: 1.75rem; padding: .7rem 1.4rem; border-radius: 99px; background: var(--strong); color: var(--on-strong) }
+.continue:hover { background: var(--strong-hover) }
 .level { padding: 2.5rem 1.5rem 3rem; background: var(--bg); color: var(--text) }
 .level:nth-of-type(even) { background: var(--panel) }
 /* The last level is always drawn in the dark colours: light-dark() picks them inside it. */
@@ -132,7 +146,8 @@ table { border-collapse: collapse }
 .toc li a:hover { background: var(--hover); color: var(--text) }
 .toc [aria-current] { background: var(--card); color: var(--text); font-weight: 600 }
 @media not (max-width: 60rem) {
-  .listen { right: 10rem }
+  .listen, .lesson .find { right: 10rem }
+  .lesson:has(.listen) .find { right: 13rem }
   /* Everything that makes room for the sidebar uses this width. */
   :root[data-sidebar=hidden] { --sidebar: 0rem }
   [data-sidebar=hidden] .toc { display: none }
@@ -208,6 +223,10 @@ header .pills { margin: 1.2rem 0 2.5rem }
 .panel a:hover { background: var(--hover); color: var(--text) }
 .panel [aria-current] { color: var(--text); font-weight: 600 }
 
+/* Search inside a lesson */
+::highlight(match) { background-color: var(--line) }
+::highlight(match-now) { background-color: var(--strong); color: var(--on-strong) }
+
 /* Listening */
 /* Off: the voice still plays, the page still follows it and a click still plays a sentence, but nothing lights up. */
 :root:not([data-highlight=off]) ::highlight(sentence) { background-color: var(--line) }
@@ -280,15 +299,17 @@ html:has(dialog[open]) { overflow: hidden }
 @media (max-width: 60rem) {
   .player { left: 50%; gap: .4rem }
   .timeline { width: clamp(3rem, 16vw, 12rem) }
-  .theme, .listen, .larger, .reset { top: .5rem }
+  .theme, .listen, .larger, .reset, .find { top: .5rem }
   .stage { padding: 1rem .5rem }
   .lesson { display: block }
-  .toc { position: static; width: auto; padding: .75rem 10rem .75rem .9rem } /* room for three round buttons */
+  .toc { position: static; width: auto; padding: .75rem 13rem .75rem .9rem } /* room for four round buttons */
+  /* Open, the search covers the other buttons: there is no room beside them. */
+  .lesson .find.open { z-index: 31; right: 1rem; width: calc(100% - 2rem) }
   .brand { font-size: 1.2rem }
   .toc-list, .toc-toggle, .parts { display: none }
   .lesson main { padding-top: 2rem }
   .pager { grid-template-columns: 1fr }
 }
 /* Small phones: the player has six parts and must still fit. */
-@media (max-width: 26rem) { .player { gap: .15rem; padding-inline: .3rem; font-size: .8rem } .player button:not(.play) { min-width: 2.25rem } }
+@media (max-width: 26rem) { .toc { padding-block: .5rem } .brand { min-height: 2.5rem; font-size: 1rem; overflow-wrap: anywhere } .lesson .brand img { display: none } .player { gap: .15rem; padding-inline: .3rem; font-size: .8rem } .player button:not(.play) { min-width: 2.25rem } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { animation: none !important; transition: none !important } }

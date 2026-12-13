@@ -18,7 +18,6 @@ The owner brings raw content and a design. Claude, following the prompts in this
 
 Add one only if the owner asks. Each is listed in [questions.md](questions.md).
 
-- Search across lessons
 - Copy buttons on prompts
 - Quizzes, certificates, accounts, payments
 - Word highlighting for the owner's own recordings

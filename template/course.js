@@ -63,7 +63,128 @@ if (reset) {
   $('.ask .clear').onclick = () => {
     done.clear()
     localStorage.removeItem('done')
+    localStorage.removeItem('last')
     paintTicks()
+    paintContinue()
+  }
+}
+
+// Continue. Leaving a lesson saves the page, the block at the top of the screen and the audio time.
+// The home page links back with #continue. A lesson read to its end continues at the next one.
+const last = () => JSON.parse(localStorage.getItem('last') || 'null')
+const goOn = $('.continue')
+function paintContinue() {
+  const title = last() && $$('.card').find(c => c.getAttribute('href') === last().page)?.querySelector('h3').textContent
+  goOn.hidden = !title
+  if (title) goOn.href = last().page + '#continue', goOn.textContent = `Continue: ${title}`
+}
+if (goOn) addEventListener('pageshow', paintContinue) // also runs when the Back button brings this page back
+let listenFrom = 0
+if ($('.pager')) {
+  const page = document.body.dataset.lesson + '.html', blocks = [...$('article').children], audio = $('audio')
+  if (location.hash === '#continue' && last()?.page === page) {
+    if (last().block) blocks[last().block]?.scrollIntoView()
+    listenFrom = last().time
+  }
+  const save = () => {
+    const time = audio?.ended ? 0 : audio?.currentTime || listenFrom
+    if (!time && scrollY && $('.pager').getBoundingClientRect().top < innerHeight) {
+      const next = $('.pager .next').getAttribute('href')
+      return next === 'index.html' ? localStorage.removeItem('last') : localStorage.setItem('last', JSON.stringify({ page: next, block: 0, time: 0 }))
+    }
+    const block = scrollY ? blocks.findIndex(b => b.getBoundingClientRect().bottom > 60) : 0
+    localStorage.setItem('last', JSON.stringify({ page, block: block < 0 ? blocks.length - 1 : block, time }))
+  }
+  addEventListener('pagehide', save)
+  document.addEventListener('visibilitychange', () => document.hidden && save()) // phones often skip pagehide
+}
+
+// Search. The home page hides the cards that do not match. A lesson lights up its matches, and Enter goes to the next one.
+const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[‘’]/g, "'").toLowerCase()
+const find = $('.find')
+if (find) {
+  const button = $('button', find), input = $('input', find)
+  const search = $('article') ? searchLesson($('article'), input) : searchCourse($$('.card'))
+  const open = on => {
+    find.classList.toggle('open', on)
+    button.setAttribute('aria-expanded', on)
+    button.setAttribute('aria-label', on ? 'Close search' : 'Search')
+    input.value = ''
+    search('')
+    ;(on ? input : button).focus()
+  }
+  button.onclick = () => open(!find.classList.contains('open'))
+  input.oninput = () => search(input.value)
+  find.onkeydown = e => { if (e.key === 'Escape' && find.classList.contains('open')) open(false) }
+}
+
+function searchCourse(cards) {
+  const read = c => fold(`${$('h3', c).textContent} ${$('p', c).textContent} ${window.SEARCH?.[c.dataset.slug] ?? ''}`)
+  let texts = cards.map(read), index, query
+  return function search(typed) {
+    query = typed
+    const terms = fold(query.trim()).split(/\s+/)
+    cards.forEach((c, i) => {
+      c.style.animation = 'none' // or every card fades in again as it comes back
+      c.hidden = !terms.every(t => texts[i].includes(t))
+    })
+    $$('.level').forEach(l => { l.hidden = !$('.card:not([hidden])', l) })
+    const n = cards.filter(c => !c.hidden).length
+    $('.found').textContent = query.trim() && `${n || 'No'} ${n === 1 ? 'page' : 'pages'} found`
+    if (query) scrollTo(0, 0)
+    if (index) return
+    // The lesson text loads on the first search only. Until it arrives, titles and descriptions are searched.
+    index = document.createElement('script')
+    index.src = 'assets/search.js'
+    index.onload = () => { texts = cards.map(read); search(query) }
+    document.head.append(index)
+  }
+}
+
+function searchLesson(article, input) {
+  let text, places, matches = [], now = 0
+  // The lesson as one folded string, and where in the page each of its characters came from.
+  const read = () => {
+    text = ''
+    places = []
+    const walk = document.createTreeWalker(article, NodeFilter.SHOW_TEXT)
+    while (walk.nextNode()) [...walk.currentNode.data.matchAll(/./gsu)].forEach(({ 0: char, index }) => {
+      for (const c of /\s/.test(char) ? (text.endsWith(' ') ? '' : ' ') : fold(char)) {
+        text += c
+        for (let i = 0; i < c.length; i++) places.push([walk.currentNode, index, index + char.length])
+      }
+    })
+  }
+  const show = () => {
+    $('.found').textContent = input.value.trim() && (matches.length ? `${now + 1} of ${matches.length}` : 'None')
+    if (CSS.highlights) {
+      const all = new Highlight(), here = new Highlight()
+      matches.forEach((m, i) => (i === now ? here : all).add(m))
+      CSS.highlights.set('match', all)
+      CSS.highlights.set('match-now', here)
+    }
+    if (!matches.length) return
+    const { top, bottom } = matches[now].getBoundingClientRect()
+    if (top < 80 || bottom > innerHeight * .8) scrollBy(0, top - innerHeight * .3)
+  }
+  input.onkeydown = e => {
+    if (e.key !== 'Enter' || !matches.length) return
+    now = (now + (e.shiftKey ? -1 : 1) + matches.length) % matches.length
+    show()
+  }
+  return typed => {
+    if (!text) read()
+    const query = fold(typed.trim()).replace(/\s+/g, ' ')
+    matches = []
+    for (let i = query ? text.indexOf(query) : -1; i >= 0; i = text.indexOf(query, i + query.length)) {
+      const range = new Range(), [first, start] = places[i], [last, , end] = places[i + query.length - 1]
+      range.setStart(first, start)
+      range.setEnd(last, end)
+      matches.push(range)
+    }
+    // Start from where the reader is, not from the top.
+    now = Math.max(0, matches.findIndex(m => m.getBoundingClientRect().bottom > 0))
+    show()
   }
 }
 
@@ -228,6 +349,7 @@ function player(audio) {
     getSelection().removeAllRanges()
     body.classList.add('listening')
     body.classList.toggle('synced', !!starts)
+    if (listenFrom) seek(listenFrom), listenFrom = 0
     paint()
   }
   if (starts) {

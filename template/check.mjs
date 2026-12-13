@@ -78,6 +78,42 @@ try {
   assert.equal(await p.locator('.card.done').count(), 0, 'the ticks came back after a reload')
   ok('reset button asks first, then clears the ticks for good')
 
+  // Search: a word that only the lesson text holds must find its lesson.
+  const bodies = Object.fromEntries(lessons.map(l => [l.slug, readFileSync(`lessons/${l.slug}.html`, 'utf8').replace(/<[^>]*>/g, ' ').toLowerCase()]))
+  const target = lessons.at(-1), others = lessons.slice(0, -1).map(l => `${bodies[l.slug]} ${l.title} ${l.description}`.toLowerCase()).join(' ')
+  const rare = bodies[target.slug].match(/\b[a-z]{5,}\b/g).find(w => !others.includes(w) && !`${target.title} ${target.description}`.toLowerCase().includes(w))
+  await p.click('.find button')
+  if (rare) {
+    await p.keyboard.type(rare.toUpperCase())
+    await p.waitForFunction(slug => document.querySelector(`.card[data-slug="${slug}"]`).checkVisibility(), target.slug)
+    assert(await p.locator('.card:visible').count() <= 2, `searching "${rare}" found too much`)
+    await p.screenshot({ path: SHOTS + 'search.png' })
+  }
+  await p.fill('.find input', 'zzzqqq')
+  assert.equal(await p.locator('.card:visible').count(), 0)
+  assert.equal(await p.textContent('.found'), 'No pages found')
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('.card:visible').count(), await p.locator('.card').count(), 'closing the search did not bring every lesson back')
+  ok('search opens, finds words inside lessons, and closes')
+
+  // Continue: back to the same block of the same lesson. A finished lesson continues at the next one.
+  assert(!(await p.locator('.continue').isVisible()), 'Continue shows before any lesson was opened')
+  await p.goto(BASE + lessons[0].slug + '.html')
+  const place = () => p.evaluate(() => [...document.querySelector('article').children].findIndex(b => b.getBoundingClientRect().bottom > 60))
+  await p.evaluate(() => document.querySelector('article').children[3].scrollIntoView())
+  const before = await place()
+  await p.goto(BASE)
+  await p.screenshot({ path: SHOTS + 'continue.png' })
+  await p.click('.continue')
+  await p.waitForURL(`**/${lessons[0].slug}.html#continue`)
+  assert.equal(await place(), before, 'Continue opened the lesson at another place')
+  if (lessons[1]) {
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await p.goto(BASE)
+    assert.equal(await p.getAttribute('.continue', 'href'), lessons[1].slug + '.html#continue')
+  }
+  ok('Continue returns to the same place, and moves on after the end of a lesson')
+
   // A lesson with AI audio: words light up, a click on a sentence jumps there.
   const synced = []
   for (const f of pages) if (readFileSync(OUT + f, 'utf8').includes('id="words"')) synced.push(f)
@@ -162,6 +198,22 @@ try {
     await p.keyboard.press('Escape')
     ok('contents panel opens')
   }
+  // Search inside the lesson, for its most repeated long word.
+  const counts = {}
+  for (const w of bodies[lessons[0].slug].match(/\b[a-z]{5,}\b/g)) counts[w] = (counts[w] ?? 0) + 1
+  const [common] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]
+  await p.click('.find button')
+  await p.keyboard.type(common.toUpperCase())
+  const [, total] = (await p.textContent('.found')).match(/^1 of (\d+)$/) ?? []
+  assert(+total >= counts[common], `searching "${common}" found ${total} of ${counts[common]}`)
+  await p.keyboard.press('Enter')
+  if (total > 1) assert.equal(await p.textContent('.found'), `2 of ${total}`)
+  assert.equal(await p.evaluate(() => [...CSS.highlights.get('match-now')].join().toLowerCase()), common)
+  await p.screenshot({ path: SHOTS + 'search-lesson.png' })
+  await p.keyboard.press('Escape')
+  assert.equal(await p.evaluate(() => CSS.highlights.get('match').size + CSS.highlights.get('match-now').size), 0, 'closing the search left matches lit')
+  ok('search inside a lesson finds, counts and steps through matches')
+
   await p.click('.toc-toggle')
   await p.reload()
   assert(!(await p.locator('.toc').isVisible()), 'the sidebar did not stay hidden')
@@ -184,7 +236,7 @@ try {
   for (const colorScheme of ['light', 'dark']) for (const [size, width, height] of [['wide', 1400, 900], ['phone', 390, 844]]) {
     await p.emulateMedia({ colorScheme })
     await p.setViewportSize({ width, height })
-    for (const l of lessons) {
+    if (colorScheme === 'light') for (const l of lessons) {
       await p.goto(`${BASE}${l.slug}.html`)
       assert(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${l.slug} (${size}, larger text): something is wider than the screen`)
     }

@@ -45,8 +45,8 @@ Each colour has a light and a dark value: `light-dark(light, dark)`.
 | Token | Paints | Template value |
 |---|---|---|
 | `--accent` | Link underlines, ticks, list markers, focus ring, progress line, contents marker, scrollbar, audio slider, card arrow | `#c96442` / `#d97757` |
-| `--strong` | Play button, the active audio and larger text buttons, the word being spoken, the password button, the Clear ticks button | `#b4532f` |
-| `--strong-hover` | Hovered play, password and Clear ticks buttons | `#9b3a24` |
+| `--strong` | Play button, the active audio and larger text buttons, the word being spoken, the password button, the Clear ticks and Continue buttons | `#b4532f` |
+| `--strong-hover` | Hovered play, password, Clear ticks and Continue buttons | `#9b3a24` |
 | `--on-strong` | Text and icons on `--strong` | `#ffffff` |
 
 ### Pills
@@ -126,8 +126,8 @@ Any contrast checker works, such as the one in Chrome's DevTools colour picker, 
 
 | Class | Element |
 |---|---|
-| `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear` | Home page |
-| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `pager`, `next` | Lesson page |
+| `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear`, `find`, `open`, `continue`, `found` | Home page |
+| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `pager`, `next` | Lesson page |
 | `progress`, `parts`, `rail`, `sub`, `on`, `panel` | Reading progress and contents |
 | `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Theme and audio |
 | `lightbox`, `stage`, `zoomed`, `tools`, `in`, `out`, `close`, `prev`, `forward` | Image viewer |

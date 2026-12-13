@@ -102,13 +102,17 @@ const pills = l => `<span class="pill level-${(l.level.n - 1) % 4 + 1}">${esc(l.
 // ── Home page ───────────────────────────────────────────────────────────────────────────────────
 const card = (l, extra = pills(l)) => `<a class="card" href="${l.slug}.html" data-slug="${l.slug}"><h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><p class="pills">${extra}</p></a>`
 writeFileSync(OUT + 'index.html', page(course.title, `<body class="home">
+<search class="find"><input type="text" aria-label="Search lessons" placeholder="Search lessons" autocomplete="off"><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
 <button class="reset" aria-label="Reset progress" title="Reset progress"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.3 7a6.25 6.25 0 1 1-.4 3.5"/></svg></button>
-<dialog class="ask" closedby="any" aria-labelledby="ask-title" aria-describedby="ask-text"><form method="dialog"><h2 id="ask-title">Clear all ticks?</h2><p id="ask-text">Every finished lesson loses its tick. This cannot be undone.</p><div><button autofocus>Cancel</button><button class="clear">Clear ticks</button></div></form></dialog>
-<header class="hero"><img src="assets/logo.svg" alt="" width="64" height="64"><h1>${esc(course.title)}</h1>${course.tagline ? `<p>${esc(course.tagline)}</p>` : ''}</header>
+<dialog class="ask" closedby="any" aria-labelledby="ask-title" aria-describedby="ask-text"><form method="dialog"><h2 id="ask-title">Clear all ticks?</h2><p id="ask-text">Every finished lesson loses its tick, and your place is forgotten. This cannot be undone.</p><div><button autofocus>Cancel</button><button class="clear">Clear ticks</button></div></form></dialog>
+<header class="hero"><img src="assets/logo.svg" alt="" width="64" height="64"><h1>${esc(course.title)}</h1>${course.tagline ? `<p>${esc(course.tagline)}</p>` : ''}<a class="continue" hidden></a><p class="found" role="status"></p></header>
 <main>${levels.map((l, i) => `<section class="level${i === levels.length - 1 && levels.length > 1 ? ' last' : ''}" id="level-${l.n}" aria-labelledby="level-${l.n}-name">
 <h2 id="level-${l.n}-name"><img src="assets/logo.svg" alt="" width="32" height="32">${esc(l.name)}</h2><div class="cards">${l.lessons.map(x => card(lessons.find(y => y.slug === x.slug))).join('')}</div></section>`).join('\n')}
 ${summary ? `<section class="level" id="summary" aria-labelledby="summary-name"><h2 id="summary-name"><img src="assets/logo.svg" alt="" width="32" height="32">Summary</h2><div class="cards">${card(summary, '')}</div></section>` : ''}
 </main></body>`))
+// Every word of the course, for the home page search. A script, not JSON, so it also loads from a folder. Holds lesson text: keep it locked.
+const plain = file => norm(load(readFileSync(file, 'utf8').replace(/</g, ' <')).text())
+writeFileSync(OUT + 'assets/search.js', `window.SEARCH = ${JSON.stringify(Object.fromEntries([...lessons.map(l => [l.slug, plain(`lessons/${l.slug}.html`)]), ...summary ? [['summary', plain('summary.html')]] : []]))}\n`)
 
 // ── Lesson pages ────────────────────────────────────────────────────────────────────────────────
 const toc = current => levels.map(l => `<h2>${esc(l.name)}</h2><ol>${l.lessons.map(x =>
@@ -160,6 +164,7 @@ function contents(main) {
 
 const coursePage = ({ slug, title }, head, main, prev, next, { body, nav } = contents(main)) => writeFileSync(OUT + slug + '.html', page(`${title} · ${course.title}`, `<body class="lesson" data-lesson="${slug}"><div class="progress" aria-hidden="true"></div>
 <nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">${esc(course.title)}</a><div class="toc-list">${toc(slug)}</div></nav>
+<search class="find"><input type="text" aria-label="Search this lesson" placeholder="Search this lesson" autocomplete="off" enterkeyhint="next"><span class="found" role="status"></span><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
 <button class="toc-toggle" aria-label="Lessons sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
 <button class="larger" aria-label="Larger text"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 14.5 6 3.5l4.5 11M3 11h6M14 5.5v5M11.5 8h5"/></svg></button>
 <main><header>${head}</header>

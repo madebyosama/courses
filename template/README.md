@@ -6,7 +6,7 @@ A private online course that is easy to read and easy to listen to, made from yo
 
 ## What every course gets
 
-- A home page of levels and lesson cards, with ticks on finished lessons and a button to clear them
+- A home page of levels and lesson cards, with ticks on finished lessons a button to clear them, search across every lesson and inside each one, and Continue where you left off
 - Lesson pages with a sidebar readers can hide, "Lesson 3 of 12", a contents rail, reading progress, Previous and Next
 - Short, easy lessons written in one tested style ([docs/content-guide.md](docs/content-guide.md))
 - Screenshots and diagrams that open full screen and zoom; short videos; YouTube embeds

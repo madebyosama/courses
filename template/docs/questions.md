@@ -67,7 +67,7 @@ Answer under each question, or tell Claude the answers. Nothing here blocks the 
 ## Features left out (each is small unless noted)
 
 23. **Search across lessons?** About half a day; adds a search box and an index file.
-    Answer:
+    Answer: Yes, built in (13 December 2026).
 24. **Copy buttons on prompts and code?** About an hour.
     Answer:
 25. **Quizzes or a certificate?** A day or more; needs decisions on what counts as passing.

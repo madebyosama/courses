@@ -24,7 +24,7 @@ course/             the finished site. Rebuilt every time, except media/
   <slug>.html       one page per lesson
   summary.html
   favicon.svg
-  assets/           course.css (theme + course), logo.svg, fonts/
+  assets/           course.css (theme + course), search.js (every word, for the home page search), logo.svg, fonts/
   media/            images, videos, AI audio + word times, recordings. INPUT: never cleared
 spoken.json         lesson text for audio.py, written by the build (not committed)
 ```
@@ -70,7 +70,7 @@ spoken.json         lesson text for audio.py, written by the build (not committe
 
 1. **Read the outline** and check it: a title, levels, unique valid slugs, a file for every lesson, no stray files.
 2. **Clear `course/`** except `media/`. Copy `brand/` to `course/assets/`. Join `theme.css` and `course.css` into `course/assets/course.css`.
-3. **Write the home page** from the outline.
+3. **Write the home page** from the outline, and `assets/search.js` with the text of every lesson. The password protects that file like the lessons.
 4. **For each lesson**: check every tag and attribute against the allowed list; check every image, video and link; add image sizes, lazy loading, viewer links, video controls and new-tab links; number the headings and build the contents rail; add the audio player if the lesson has a recording or up-to-date AI audio; write the page with its sidebar, comments, source and Previous/Next.
 5. **Write the summary** the same way, after checking it links every lesson.
 6. **Write `spoken.json`**: the text of every lesson in the exact blocks and words the page uses, with a fingerprint.

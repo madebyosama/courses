@@ -11,7 +11,9 @@ Everything a course made from this template does, where it lives, and how to che
 | Dark last level | The final level is always drawn in the theme's dark colours, as a finale | `.level.last` in `course.css` |
 | Lesson cards | Title, description, a level pill and a reading-time pill. Arrow and lift on hover. Cards fade up one after another | `.card` |
 | Ticks | A ✓ on every card the reader has finished | `course.js`, saved in the browser |
-| Reset button | Round button left of light/dark. Asks first in a popup styled by the theme, then clears every tick | `.reset`, `.ask`, `course.js` |
+| Search | The magnifier, top right. It grows into a text box; typing hides every card whose lesson does not hold all the words. Searches titles, descriptions and the full lesson text, ignoring case and accents. Esc or the magnifier closes it | `.find`, `course.js`, `assets/search.js` (written by `build.mjs`, loaded on the first search) |
+| Continue | A button under the tagline that opens the last lesson at the same place, in the text and in the audio. After the end of a lesson it offers the next one. Hidden until a lesson has been opened | `.continue`, `course.js`, saved in the browser |
+| Reset button | Round button left of light/dark. Asks first in a popup styled by the theme, then clears every tick and the Continue button | `.reset`, `.ask`, `course.js` |
 | Summary card | A last section linking to the summary, if `summary.html` exists | `build.mjs` |
 
 ## Lesson page, top to bottom
@@ -33,6 +35,7 @@ Everything a course made from this template does, where it lives, and how to che
 | Audio button | Headphones, top right, only on pages that have audio. Off on every page load |
 | Larger text button | A+, left of light/dark, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
 | Sidebar button | Between the audio and larger text buttons. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
+| Search in the lesson | The magnifier, leftmost of the round buttons, grows into a box. Every match lights up and the box shows "2 of 7". Enter goes to the next one, Shift+Enter back, Esc closes. Ignores case and accents. On phones it covers the other buttons while open |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
 | Scrollbars | Accent colour, shown only while scrolling or hovered |
 
@@ -91,11 +94,24 @@ It also lists media files no page uses, and lessons without up-to-date audio.
 - Motion stops for readers who ask for reduced motion.
 - The theme's colours must keep 4.5:1 contrast; [design-system.md](design-system.md#check-contrast) shows how to check.
 
+## Suggested next (not built yet)
+
+Only what matters most, best first (13 December 2026). Scores are judgement, not measurement: 1 is low, 5 is high. **Ease** 5 means about an hour, 3 about a day.
+
+| # | Suggestion | Reader value | Risk if skipped | Readers affected | Ease | Total /20 |
+|---|---|---|---|---|---|---|
+| 1 | **Prove the password online** | 5 | 5 | 5 | 4 | **19** |
+| 2 | **Test Safari, iPhone and Firefox** | 4 | 5 | 4 | 3 | **16** |
+| 3 | **Update existing courses from the template** | 3 | 4 | 4 | 3 | **14** |
+
+1. **Prove the password online.** It passes local tests but has never run on Vercel. Deploy the demo once, try a right and a wrong password, and open a picture's address without signing in. Also add a Vercel Firewall rate limit: the lock does not limit wrong guesses.
+2. **Test Safari, iPhone and Firefox.** `npm run check` uses Chrome only. Audio, lit words, the picture viewer and the popup are the parts most likely to differ.
+3. **Update existing courses from the template.** Fixes are copied into each course by hand today, so courses drift apart. One command should bring over the engine files and stop if a course has changed them itself.
+
 ## Left out on purpose
 
 Add one only if the owner asks. Each is noted in [questions.md](questions.md).
 
-- Search across lessons (the browser's find works within a page)
 - Copy buttons on prompts
 - Quizzes and certificates
 - Accounts and progress across devices
