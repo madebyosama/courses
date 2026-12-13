@@ -200,7 +200,7 @@ header .pills { margin: 1.2rem 0 2.5rem }
 /* Laser pointer: the mouse becomes a dot in the accent colour, and dragging draws a glowing line that fades. course.js makes --laser. */
 [data-laser=on] .lesson main, [data-laser=on] .lesson main * { cursor: var(--laser) 16 16, crosshair !important; -webkit-user-select: none; user-select: none }
 .trail { position: fixed; z-index: 50; inset: 0; width: 100%; height: 100%; color: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); pointer-events: none }
-@media not (any-hover: hover) { .menu .laser { display: none } }
+@media not (any-hover: hover) { .menu :is(.laser, .shortcuts, kbd) { display: none } }
 
 /* Search inside a lesson */
 ::highlight(match) { background-color: var(--line) }
@@ -261,6 +261,13 @@ html:has(dialog[open]) { overflow: hidden }
 .ask button:hover { background: var(--hover) }
 .ask .clear { border-color: transparent; background: var(--strong); color: var(--on-strong) }
 .ask .clear:hover { background: var(--strong-hover) }
+kbd { min-width: 1.6rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--muted); font: .8rem/1.4 var(--font-sans); text-align: center }
+/* In the menu, a row shows its key only while it is pointed at. */
+.menu button:not(:hover, :focus-visible) kbd { visibility: hidden }
+[data-keys=off] .menu kbd { display: none }
+.keys ul { margin: 1rem 0 1.5rem; padding: 0; list-style: none }
+.keys li { display: flex; justify-content: space-between; align-items: center; padding: .4rem 0 }
+[data-keys=off] .keys ul { opacity: .5 }
 
 /* Password page (middleware.js). It loads this stylesheet before sign-in, so it wears the course's design too. */
 .lock { display: grid; place-items: center; padding: 1.5rem }

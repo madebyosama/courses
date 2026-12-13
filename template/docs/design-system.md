@@ -127,7 +127,7 @@ Any contrast checker works, such as the one in Chrome's DevTools colour picker, 
 | Class | Element |
 |---|---|
 | `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear`, `find`, `open`, `continue`, `reading`, `found` | Home page |
-| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `laser`, `trail`, `contents-toggle`, `zen`, `zen-off`, `down`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `finish`, `marked`, `pager`, `next` | Lesson page |
+| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `laser`, `trail`, `contents-toggle`, `zen`, `zen-off`, `shortcuts`, `keys`, `keys-switch`, `down`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `finish`, `marked`, `pager`, `next` | Lesson page |
 | `progress`, `parts`, `rail`, `sub`, `on`, `panel` | Reading progress and contents |
 | `settings`, `menu`, `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Settings and audio |
 | `lightbox`, `stage`, `zoomed`, `tools`, `in`, `out`, `close`, `prev`, `forward` | Image viewer |

@@ -102,6 +102,7 @@ function paintContinue() {
   const card = last() && $$('.card').find(c => c.getAttribute('href') === last().page), title = card && $('h3', card).textContent
   $$('.card').forEach(c => c.classList.toggle('reading', c === card))
   goOn.hidden = !title
+  reset.hidden = !last() && !done().size // nothing to clear
   if (title) goOn.href = last().page + '#continue', goOn.textContent = `Continue: ${title}`
 }
 if (goOn) addEventListener('pageshow', paintContinue) // also runs when the Back button brings this page back
@@ -233,9 +234,55 @@ for (const button of $$('.zen, .zen-off')) button.onclick = () => {
   root.dataset.zen = on ? 'on' : ''
   localStorage.setItem('zen', root.dataset.zen)
   root.classList.remove('down')
-  if (on) $('.menu').hidePopover()
+  $('.menu').togglePopover(false)
   $(on ? '.zen-off' : '.settings').focus() // the button just pressed is gone
 }
+
+// Keyboard shortcuts. Single keys misfire for people who speak to their computer, so the list can switch them off.
+root.dataset.keys = localStorage.getItem('keys') ?? ''
+const keySheet = $('.keys'), keySwitch = $('.keys-switch')
+const paintKeys = () => { keySwitch.textContent = root.dataset.keys === 'off' ? 'Turn shortcuts on' : 'Turn shortcuts off' }
+keySwitch.onclick = () => {
+  root.dataset.keys = root.dataset.keys === 'off' ? '' : 'off'
+  localStorage.setItem('keys', root.dataset.keys)
+  paintKeys()
+}
+paintKeys()
+const showKeys = () => { $('.menu').togglePopover(false); keySheet.showModal() }
+$('.shortcuts').onclick = showKeys
+const SHORTCUTS = {
+  '/': () => {
+    if (root.dataset.zen === 'on' && $('article')) return // the search is hidden
+    $('.find.open') ? $('.find input').focus() : $('.find button').click()
+  },
+  '?': showKeys,
+  p: async () => {
+    const listen = $('.listen')
+    if (listen?.getAttribute('aria-pressed') === 'false') await listen.onclick() // downloads the audio first
+    if (document.body.classList.contains('listening')) $('.play').click()
+  },
+  // Without blur, the next press of Space would click the button that just got the focus.
+  z: () => { $(root.dataset.zen === 'on' ? '.zen-off' : '.zen')?.click(); document.activeElement.blur() },
+  l: () => { if (matchMedia('(any-hover: hover)').matches) $('.laser')?.click() },
+  t: () => themeButton.click(),
+  '+': () => $('.larger')?.click(),
+  '=': () => $('.larger')?.click(), // the same key on many keyboards, without Shift
+  c: () => { if (root.dataset.zen !== 'on' && !matchMedia('(max-width: 60rem)').matches) $('.contents-toggle')?.click() }, // only where the rail shows
+  arrowleft: () => $('.pager a')?.click(),
+  arrowright: () => $('.pager .next')?.click()
+}
+addEventListener('keydown', e => {
+  const key = e.key.toLowerCase(), arrow = key.startsWith('arrow'), at = e.target
+  if (!Object.hasOwn(SHORTCUTS, key) || root.dataset.keys === 'off' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]')) return
+  if (at.matches('input:not([type=range]), textarea, select')) return
+  // Arrows also move the audio slider, a video, a text selection and wide code.
+  if (arrow && (e.shiftKey || at.matches('input, video') || at !== document.body && at.scrollWidth > at.clientWidth && getComputedStyle(at).overflowX !== 'visible')) return
+  e.preventDefault()
+  SHORTCUTS[key]()
+})
+
+// Esc ends zen mode too, even with the shortcuts off. With a popup open, it only closes the popup.
+addEventListener('keydown', e => { if (e.key === 'Escape' && root.dataset.zen === 'on' && !$('dialog[open]')) SHORTCUTS.z() })
 
 // Laser pointer. Hold the mouse and drag to draw a line that thins towards its tail and is gone in under a second.
 if ($('.laser')) {

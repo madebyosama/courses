@@ -14,7 +14,7 @@ Everything a course made from this template does, where it lives, and how to che
 | Continue mark | A ▸ on the card of the lesson the Continue button opens, unless it already has a tick | `.reading`, `course.js` |
 | Search | The magnifier, top right. It grows into a text box; typing hides every card whose lesson does not hold all the words. Searches titles, descriptions and the full lesson text, ignoring case and accents. Esc or the magnifier closes it | `.find`, `course.js`, `assets/search.js` (written by `build.mjs`, loaded on the first search) |
 | Continue | A button under the tagline that opens the last lesson at the same place, in the text and in the audio. After the end of a lesson it offers the next one. Hidden until a lesson has been opened | `.continue`, `course.js`, saved in the browser |
-| Reset progress | In the settings menu. Asks first in a popup styled by the theme, then clears every tick and the Continue button | `.reset`, `.ask`, `course.js` |
+| Reset progress | In the settings menu, once there is a tick or a Continue button to clear. Asks first in a popup styled by the theme, then clears every tick and the Continue button | `.reset`, `.ask`, `course.js` |
 | Summary card | A last section linking to the summary, if `summary.html` exists | `build.mjs` |
 
 ## Lesson page, top to bottom
@@ -40,7 +40,8 @@ Everything a course made from this template does, where it lives, and how to che
 | Larger text | In settings, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
 | Laser pointer | In settings, on lesson pages. Turns the mouse into a glowing dot in the accent colour, for presenting. Hold and drag to draw a line that fades in under a second. While it is on, dragging does not select text. Remembered on every page. Not on touch screens, which have no mouse |
 | Contents | In settings. Hides the contents rail, or brings it back. Remembered. Only where the rail shows |
-| Zen mode | In settings, on lesson pages. Hides the sidebar, search, settings, contents, progress line and audio player. One round button, top right, ends it. Remembered from lesson to lesson. Audio that is playing goes on |
+| Zen mode | In settings, on lesson pages. Hides the sidebar, search, settings, contents, progress line and audio player. One round button, top right, ends it, and so does Esc. Remembered from lesson to lesson. Audio that is playing goes on; `P` pauses it |
+| Shortcuts | `/` search, `P` play or pause (turns Listen along on), `Z` zen mode, `L` laser pointer, `+` larger text, `C` contents, `T` light or dark, `←` `→` previous and next lesson, `?` the list. The home page has `/`, `T` and `?`. A settings row shows its key while you point at it. The list, also in settings, can switch them all off, for people who use voice control. They stay quiet while typing, with Ctrl, Alt or Cmd held, and while a popup or the image viewer is open. Not shown on touch screens |
 | Sidebar button | The plain icon in the corner of the sidebar. With the sidebar hidden, it sits at the top left of the page. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
 | Search in the lesson | The magnifier, leftmost of the round buttons, grows into a box. Every match lights up and the box shows "2 of 7". Enter goes to the next one, Shift+Enter back, Esc closes. Ignores case and accents. On phones it covers the other buttons while open |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
