@@ -46,7 +46,7 @@ Checked by running it on 13 December 2026, on Linux:
 
 - `npm run build` passes: 5 lessons, 3 levels, summary, all tags, images and links verified.
 - `npm test` passes: 5 tests (password lock and image sizes).
-- `npm run check` passes in Google Chrome: every page fits phone and wide screens in light and dark with no console errors; AI audio plays and highlights, and the highlight button turns that off; a click on a sentence seeks; the recording plays; the viewer, contents, sidebar button, settings menu (larger text, laser pointer, contents, zen mode, dark mode, keyboard shortcuts, reset), ticks, search and Continue work; the password page renders.
+- `npm run check` passes in Google Chrome: every page fits phone and wide screens in light and dark with no console errors; AI audio plays and highlights, and the highlight button turns that off; a click on a sentence seeks; the recording plays; the viewer, contents, sidebar button, settings menu (text size, laser pointer, contents, zen mode, dark mode, keyboard shortcuts, reset), ticks, search and Continue work; the password page renders.
 - AI audio made with Kokoro through `audio.py` and ffmpeg on Linux. Word highlighting works on four lessons and the summary.
 - A stand-in voice recording plays on the "Video and your own voice" lesson.
 

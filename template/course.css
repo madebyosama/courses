@@ -44,7 +44,14 @@ table { border-collapse: collapse }
 .menu button { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .65rem .75rem; border-radius: .6rem; text-align: left; cursor: pointer }
 .menu svg { width: 18px; height: 18px }
 .menu button:hover { background: var(--hover) }
-.menu :is([aria-pressed=true], [aria-expanded=true])::after { content: "✓" / ""; margin-left: auto; color: var(--accent); font-weight: 600 }
+.text-size { display: flex; align-items: center; gap: .75rem; padding: .35rem .4rem .35rem .75rem }
+.text-size .smaller { margin-left: auto }
+.menu .text-size button { justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: 99px }
+.text-size .larger { margin-left: -.35rem }
+.text-size [aria-disabled=true] { opacity: .4; cursor: default }
+/* Every row keeps room for its tick, so the menu never changes size. */
+.menu [aria-pressed]::after { content: "✓" / ""; margin-left: auto; color: var(--accent); font-weight: 600 }
+.menu [aria-pressed=false]::after { visibility: hidden }
 .theme::before { content: ""; margin: 1px; width: 1rem; height: 1rem; border: 2px solid; border-radius: 99px; background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
 
 /* Pills: level and reading time, on cards and lesson headers. */
@@ -106,6 +113,7 @@ table { border-collapse: collapse }
 .brand { display: flex; align-items: center; gap: .6rem; padding: 0 .6rem; font: var(--heading-weight) 1.5rem/1.2 var(--font-serif) }
 .toc h2 { margin: 1.5rem 0 .35rem; padding: 0 .6rem; font: var(--heading-weight) 1.1rem var(--font-serif) }
 .toc li a { display: block; padding: .4rem .6rem; border-radius: .6rem; color: var(--muted) }
+.toc .done::after { position: absolute } /* takes no room, so a tick never wraps a title */
 .toc li a:hover { background: var(--hover); color: var(--text) }
 /* In the sidebar's corner. With the sidebar hidden, its width is 0 and the button sits in the corner of the page. */
 .toc-toggle { position: fixed; z-index: 30; top: 1.25rem; left: max(1rem, var(--sidebar) - 3.25rem); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .6rem; color: var(--muted); cursor: pointer }
@@ -123,8 +131,10 @@ table { border-collapse: collapse }
 .lesson main { grid-column: 2; width: 100%; max-width: var(--column); margin: 0 auto; padding: 3.5rem 1.5rem 7rem }
 .where { color: var(--muted); font-size: .9rem }
 .lesson h1 { margin: .4rem 0 .8rem; font: var(--heading-weight) clamp(2.4rem, 6vw, 3.5rem)/1.05 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
-/* The larger text setting. Every size of lesson text below is multiplied by this. */
-:root[data-text=large] { --grow: 1.2 }
+/* The text size setting: three steps up. Every size of lesson text below is multiplied by this. */
+:root[data-text="1"] { --grow: 1.2 }
+:root[data-text="2"] { --grow: 1.4 }
+:root[data-text="3"] { --grow: 1.6 }
 .subtitle { color: var(--muted); font-size: calc(1.2rem * var(--grow, 1)); line-height: 1.5 }
 header .pills { margin: 1.2rem 0 2.5rem }
 
@@ -165,7 +175,7 @@ header .pills { margin: 1.2rem 0 2.5rem }
 .comments blockquote { white-space: pre-line; font-size: calc(1rem * var(--grow, 1)) }
 .comments figcaption { margin-top: .5rem; color: var(--muted); font-size: calc(.9rem * var(--grow, 1)) }
 .source { margin: 2.5rem 0 1.5rem; color: var(--muted); font-size: calc(.9rem * var(--grow, 1)) }
-.finish { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 2.5rem 0 }
+.finish { display: flex; justify-content: center; align-items: center; gap: 1rem; min-height: calc(1lh + 1.4rem + 2px); margin: 2.5rem 0 } /* as tall as its larger button, so pressing it moves nothing */
 .finish span:empty { display: none }
 .finish span { font-weight: 600 }
 .finish button { padding: .7rem 1.4rem; border: 1px solid transparent; border-radius: 99px; background: var(--strong); color: var(--on-strong); cursor: pointer }

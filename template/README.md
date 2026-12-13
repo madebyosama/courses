@@ -11,7 +11,7 @@ A private online course that is easy to read and easy to listen to, made from yo
 - Short, easy lessons written in one tested style ([docs/content-guide.md](docs/content-guide.md))
 - Screenshots and diagrams that open full screen and zoom; short videos; YouTube embeds
 - AI audio that lights up each word as it is spoken (readers can turn that off), or your own recordings
-- Light and dark mode, larger text, a laser pointer for presenting, phone layout, keyboard shortcuts and screen-reader support
+- Light and dark mode, three larger text sizes, a laser pointer for presenting, phone layout, keyboard shortcuts and screen-reader support
 - One password per course on Vercel; plain HTML that also works offline
 - A build that refuses anything that would break the page
 

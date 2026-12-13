@@ -37,11 +37,11 @@ Everything a course made from this template does, where it lives, and how to che
 | Settings | The round button at the top right of every page. Opens a menu of the settings below, with a tick by each one that is on. Esc or a click outside closes it |
 | Dark mode | In settings. Follows the system setting until the reader picks one, then remembers it |
 | Listen along | In settings, only on pages that have audio. Shows the player. Off on every page load |
-| Larger text | In settings, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
+| Text size | In settings, on lesson pages and the summary. − and + move the lesson text between normal and three larger sizes (20%, 40% and 60% bigger). Remembered on every page. Phones have it too |
 | Laser pointer | In settings, on lesson pages. Turns the mouse into a glowing dot in the accent colour, for presenting. Hold and drag to draw a line that fades in under a second. While it is on, dragging does not select text. Remembered on every page. Not on touch screens, which have no mouse |
 | Contents | In settings. Hides the contents rail, or brings it back. Remembered. Only where the rail shows |
 | Zen mode | In settings, on lesson pages. Hides the sidebar, search, settings, contents, progress line and audio player. One round button, top right, ends it, and so does Esc. Remembered from lesson to lesson. Audio that is playing goes on; `P` pauses it |
-| Shortcuts | `/` search, `P` play or pause (turns Listen along on), `Z` zen mode, `L` laser pointer, `+` larger text, `C` contents, `T` light or dark, `←` `→` previous and next lesson, `?` the list. The home page has `/`, `T` and `?`. A settings row shows its key while you point at it. The list, also in settings, can switch them all off, for people who use voice control. They stay quiet while typing, with Ctrl, Alt or Cmd held, and while a popup or the image viewer is open. Not shown on touch screens |
+| Shortcuts | `/` search, `P` play or pause (turns Listen along on), `Z` zen mode, `L` laser pointer, `+` `-` larger and smaller text, `C` contents, `T` light or dark, `←` `→` previous and next lesson, `?` the list. The home page has `/`, `T` and `?`. A settings row shows its key while you point at it. The list, also in settings, can switch them all off, for people who use voice control. They stay quiet while typing, with Ctrl, Alt or Cmd held, and while a popup or the image viewer is open. Not shown on touch screens |
 | Sidebar button | The plain icon in the corner of the sidebar. With the sidebar hidden, it sits at the top left of the page. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
 | Search in the lesson | The magnifier, leftmost of the round buttons, grows into a box. Every match lights up and the box shows "2 of 7". Enter goes to the next one, Shift+Enter back, Esc closes. Ignores case and accents. On phones it covers the other buttons while open |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
@@ -103,6 +103,8 @@ It also lists media files no page uses, and lessons without up-to-date audio.
 - The theme's colours must keep 4.5:1 contrast; [design-system.md](design-system.md#check-contrast) shows how to check.
 
 ## Suggested next (not built yet)
+
+Faster pages have their own list in [optimization.md](optimization.md), and small glitches in [uiux.md](uiux.md).
 
 Only what matters most, best first (13 December 2026). Scores are judgement, not measurement: 1 is low, 5 is high. **Ease** 5 means about an hour, 3 about a day.
 

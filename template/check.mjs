@@ -227,7 +227,7 @@ try {
 
   assert(!(await p.locator('.menu').isVisible()), 'the settings menu is open on load')
   await p.click('.settings')
-  for (const name of ['Larger text', 'Laser pointer', 'Contents', 'Zen mode', 'Dark mode']) assert(await p.locator('.menu').getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
+  for (const name of ['Larger text', 'Smaller text', 'Laser pointer', ...await p.locator('.parts').count() ? ['Contents'] : [], 'Zen mode', 'Dark mode']) assert(await p.locator('.menu').getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
   assert.equal(await p.locator('.menu').getByRole('button', { name: 'Listen along', exact: true }).count(), await p.locator('audio').count(), 'Listen along must show only on pages with audio')
   await p.screenshot({ path: SHOTS + 'settings.png' })
   await p.keyboard.press('Escape')
@@ -340,8 +340,8 @@ try {
   await p.keyboard.press('l')
   assert.equal(await p.evaluate(() => document.documentElement.dataset.laser), 'on')
   await p.keyboard.press('l')
-  for (const [key, name, value] of [['+', 'text', 'large'], ['c', 'contents', 'hidden']]) for (const want of [value, '']) {
-    await p.keyboard.press(key)
+  for (const [key, name, value] of [['+-', 'text', '1'], ...await p.locator('.parts').count() ? [['cc', 'contents', 'hidden']] : []]) for (const [i, want] of [value, ''].entries()) {
+    await p.keyboard.press(key[i])
     assert.equal(await p.evaluate(n => document.documentElement.dataset[n], name), want, `${key} did not change ${name}`)
   }
   for (const want of ['dark', 'light']) {
@@ -382,12 +382,64 @@ try {
   ok('keyboard shortcuts work, stay out of text boxes, and can be switched off')
   p = await open(lessons[0].slug + '.html')
 
+  // Nothing may jump when a setting changes.
+  p = await open(lessons[0].slug + '.html')
+  const box = async s => JSON.stringify(await p.locator(s).boundingBox())
+  await p.click('.settings')
+  for (const s of ['.listen', '.laser', '.contents-toggle', '.theme']) if (await p.locator(s).isVisible()) for (const turn of ['on', 'off']) {
+    const before = await box('.menu')
+    await p.click(s)
+    assert.equal(await box('.menu'), before, `the settings menu changed size when ${s} was turned ${turn}`)
+  }
+  await p.keyboard.press('Escape')
+  for (const [width, height] of [[390, 844], [1100, 800]]) {
+    await p.setViewportSize({ width, height })
+    await p.evaluate(() => scrollTo({ top: document.querySelector('article').offsetHeight * .6, behavior: 'instant' }))
+    // The exact line being read, as a share of the block it is in.
+    const line = () => p.evaluate(() => {
+      window.reading ??= [...document.querySelector('article').children].findLast(b => b.getBoundingClientRect().top <= innerHeight * .3)
+      const { top, height } = reading.getBoundingClientRect()
+      window.part ??= (innerHeight * .3 - top) / height
+      return top + part * height
+    })
+    const start = await line()
+    for (const key of ['+', '+', '+', '-', '-', '-', 'z', 'z']) {
+      await p.keyboard.press(key)
+      await p.waitForTimeout(150)
+      assert(Math.abs(await line() - start) < 3, `${key} moved the line being read by ${Math.round(await line() - start)}px at ${width}px wide`)
+    }
+    await p.waitForTimeout(300)
+    assert(await p.locator('.settings').evaluate(e => e.getBoundingClientRect().top > 0), 'leaving zen mode hid the settings button')
+    await p.evaluate(() => { delete window.reading; delete window.part })
+  }
+  const tall = () => p.locator('.finish').evaluate(e => e.offsetHeight)
+  const height = await tall()
+  await p.click('text=Mark as finished')
+  assert.equal(await tall(), height, 'Mark as finished changed height')
+  await p.click('.finish >> text=Undo')
+  await p.goto(BASE) // with a Continue button now
+  assert(await p.locator('.continue').isVisible())
+  const shift = await p.evaluate(() => new Promise(done => {
+    let sum = 0
+    new PerformanceObserver(list => { for (const e of list.getEntries()) sum += e.value }).observe({ type: 'layout-shift', buffered: true })
+    setTimeout(() => done(sum), 800)
+  }))
+  assert(shift < .01, `the home page moves while it opens (${shift})`)
+  ok('nothing jumps when a setting changes or the home page opens')
+  p = await open(lessons[0].slug + '.html')
+
   const textSize = () => p.locator('.prose').evaluate(e => parseFloat(getComputedStyle(e).fontSize))
   const normal = await textSize()
-  await setting('.larger')
+  const sizes = [normal]
+  for (let i = 0; i < 4; i++) {
+    i < 3 ? await setting('.larger') : await p.keyboard.press('+') // the button is at its limit
+    sizes.push(await textSize())
+  }
+  assert(sizes[1] > sizes[0] && sizes[2] > sizes[1] && sizes[3] > sizes[2] && sizes[4] === sizes[3], `the text must grow in three steps, got ${sizes}`)
+  await p.screenshot({ path: SHOTS + 'text-size.png' })
   await p.reload()
-  assert(await textSize() > normal, 'the text did not stay larger')
-  assert.equal(await p.getAttribute('.larger', 'aria-pressed'), 'true')
+  assert.equal(await textSize(), sizes[3], 'the text did not stay larger')
+  assert.equal(await p.getAttribute('.larger', 'aria-disabled'), 'true')
   for (const colorScheme of ['light', 'dark']) for (const [size, width, height] of [['wide', 1400, 900], ['phone', 390, 844]]) {
     await p.emulateMedia({ colorScheme })
     await p.setViewportSize({ width, height })
@@ -400,9 +452,9 @@ try {
   }
   await p.emulateMedia({ colorScheme: 'light' })
   await p.setViewportSize({ width: 1400, height: 900 })
-  await setting('.larger')
+  for (let i = 0; i < 3; i++) await setting('.smaller')
   assert.equal(await textSize(), normal, 'the text did not go back to its normal size')
-  ok('larger text button works, is remembered, and every lesson still fits')
+  ok('text size goes three steps up and back, is remembered, and every lesson still fits')
   await setting('.theme')
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark')
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight))

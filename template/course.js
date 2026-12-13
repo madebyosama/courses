@@ -23,12 +23,13 @@ paintTheme()
 
 // The top buttons and the player hide on the way down (.down in course.css), but never beside an open sidebar.
 // Starts late, like the scrollbars below.
-let followed = 0 // when the voice last scrolled the page: that must not take the pause button away
+let hold = 0 // until when the voice scrolls the page: that must not take the pause button away
+let before = 0 // where the last scroll ended
 setTimeout(() => {
-  let before = scrollY
+  before = scrollY
   addEventListener('scroll', () => {
     if (Math.abs(scrollY - before) < 8) return
-    if (Date.now() - followed > 1000) root.classList.toggle('down', scrollY > before && scrollY > 80 && !$('.toc-list')?.offsetWidth)
+    if (Date.now() > hold) root.classList.toggle('down', scrollY > before && scrollY > 80 && !$('.toc-list')?.offsetWidth)
     before = scrollY
   }, { passive: true })
 }, 500)
@@ -105,6 +106,7 @@ function paintContinue() {
   reset.hidden = !last() && !done().size // nothing to clear
   if (title) goOn.href = last().page + '#continue', goOn.textContent = `Continue: ${title}`
 }
+if (goOn) paintContinue() // now, not once the page has loaded: the button would push the lessons down
 if (goOn) addEventListener('pageshow', paintContinue) // also runs when the Back button brings this page back
 let listenFrom = 0
 if ($('.pager')) {
@@ -215,8 +217,35 @@ function searchLesson(article, input) {
   }
 }
 
-// Larger lesson text, the laser pointer, and the contents rail, which is on until hidden. course.css does the work.
-for (const [name, key, on, hides] of [['.larger', 'text', 'large'], ['.laser', 'laser', 'on'], ['.contents-toggle', 'contents', 'hidden', true]]) {
+// Makes a change that moves the text, and keeps the line being read where it was. Safari does not do this by itself.
+function keepPlace(change) {
+  const line = innerHeight * .3, block = scrollY && [...$('article').children].findLast(b => b.getBoundingClientRect().top <= line)
+  if (!block) return change()
+  const { top, height } = block.getBoundingClientRect(), part = Math.min(1, (line - top) / (height || 1))
+  change()
+  const now = block.getBoundingClientRect()
+  scrollBy({ top: now.top + part * now.height - top - part * height, behavior: 'instant' })
+  before = scrollY // not the reader's scroll, so the buttons stay
+}
+
+// Lesson text size: 0 is normal, 3 the largest. course.css does the work.
+if ($('.text-size')) {
+  const level = () => +root.dataset.text
+  // Not disabled: that would drop the keyboard focus at the last step.
+  const paint = () => {
+    $('.smaller').setAttribute('aria-disabled', level() === 0)
+    $('.larger').setAttribute('aria-disabled', level() === 3)
+  }
+  for (const [name, step] of [['.smaller', -1], ['.larger', 1]]) $(name).onclick = () => {
+    keepPlace(() => { root.dataset.text = Math.min(3, Math.max(0, level() + step)) || '' })
+    localStorage.setItem('text', root.dataset.text)
+    paint()
+  }
+  paint()
+}
+
+// The laser pointer, and the contents rail, which is on until hidden. course.css does the work.
+for (const [name, key, on, hides] of [['.laser', 'laser', 'on'], ['.contents-toggle', 'contents', 'hidden', true]]) {
   const button = $(name)
   if (!button) continue
   const paint = () => button.setAttribute('aria-pressed', (root.dataset[key] === on) !== !!hides)
@@ -231,7 +260,7 @@ for (const [name, key, on, hides] of [['.larger', 'text', 'large'], ['.laser', '
 // Zen mode: one button in settings turns it on, the only button left turns it off.
 for (const button of $$('.zen, .zen-off')) button.onclick = () => {
   const on = button.matches('.zen')
-  root.dataset.zen = on ? 'on' : ''
+  keepPlace(() => { root.dataset.zen = on ? 'on' : '' })
   localStorage.setItem('zen', root.dataset.zen)
   root.classList.remove('down')
   $('.menu').togglePopover(false)
@@ -267,7 +296,8 @@ const SHORTCUTS = {
   t: () => themeButton.click(),
   '+': () => $('.larger')?.click(),
   '=': () => $('.larger')?.click(), // the same key on many keyboards, without Shift
-  c: () => { if (root.dataset.zen !== 'on' && !matchMedia('(max-width: 60rem)').matches) $('.contents-toggle')?.click() }, // only where the rail shows
+  '-': () => $('.smaller')?.click(),
+  c: () => { if ($('.parts') && root.dataset.zen !== 'on' && !matchMedia('(max-width: 60rem)').matches) $('.contents-toggle')?.click() }, // only where the rail shows
   arrowleft: () => $('.pager a')?.click(),
   arrowright: () => $('.pager .next')?.click()
 }
@@ -351,7 +381,7 @@ const tocToggle = $('.toc-toggle')
 if (tocToggle) {
   const paintToc = () => tocToggle.setAttribute('aria-expanded', root.dataset.sidebar !== 'hidden')
   tocToggle.onclick = () => {
-    root.dataset.sidebar = root.dataset.sidebar === 'hidden' ? '' : 'hidden'
+    keepPlace(() => { root.dataset.sidebar = root.dataset.sidebar === 'hidden' ? '' : 'hidden' })
     localStorage.setItem('sidebar', root.dataset.sidebar)
     paintToc()
     showHere() // a hidden list forgets where it was scrolled to
@@ -417,7 +447,7 @@ function player(audio) {
   }
   const goTo = word => {
     const { top } = word.getBoundingClientRect()
-    followed = Date.now()
+    hold = Date.now() + 1000
     scrollBy({ top: top - innerHeight * .3, behavior: Math.abs(top) > innerHeight * 2 ? 'instant' : 'auto' })
   }
   const tick = () => { paint(); if (!audio.paused) requestAnimationFrame(tick) }
