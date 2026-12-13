@@ -16,7 +16,7 @@ size.js             reads image sizes from file headers (for build.mjs)
 check.mjs           opens the built course in Chrome and tests every feature (npm run check)
 audio.py            AI voice with Kokoro, run by hand with npm run audio
 middleware.js       password page, run by Vercel before every request
-vercel.json         tells Vercel the site is in course/
+vercel.json         tells Vercel the site is in course/, and to keep ?v= assets for a year
 content/            the owner's raw material. Read by Claude, never published, never edited
 docs/  prompts/     documentation and ready prompts
 course/             the finished site. Rebuilt every time, except media/

@@ -1,7 +1,7 @@
 # Speed: what to do next
 
 Goal: pages that open and respond faster, with no change to how anything looks or works.
-Nothing here is built yet. Measured 13 December 2026. Do the items top to bottom, and measure again after each one.
+Items 1 and 2 are built in the template (14 December 2026), not yet in Claude 101 or Paul Graham. The rest is not built. Measured 13 December 2026. Do the items top to bottom, and measure again after each one.
 
 ## Where the time goes now
 
@@ -44,6 +44,11 @@ Scores are 1 to 5, and 5 is always good. **Gain**: how much faster it feels. **R
 | 10 | **Build the sidebar list once** in a kept file instead of copying it into every page | 3 | 2 | 2 | 3 | **10** | Long courses |
 | 11 | **Split or shrink the search text** for very long courses | 3 | 1 | 2 | 3 | **9** | Paul Graham |
 | 12 | **Skip drawing text that is off screen** (`content-visibility`) | 2 | 2 | 4 | 1 | **9** | Long pages |
+
+## How items 1 and 2 were built
+
+- **Item 1**: `build.mjs` adds `?v=<content hash>` to the links to `course.css`, the logo, `search.js` and the fonts named in `course.css`. `vercel.json` tells the browser to keep any `/assets/` file asked for with `?v=` for a year, as `private`. File names do not change, so the password page and a course opened from a folder still work. Pages and `media/` are not kept.
+- **Item 2**: every page has a `speculationrules` script that prefetches a same-site `.html` link when the reader points at it or starts to press it. Checked in Chrome: pointing at Next downloads the next lesson.
 
 ## What we already tried
 

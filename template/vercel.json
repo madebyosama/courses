@@ -1,3 +1,10 @@
 {
-  "outputDirectory": "course"
+  "outputDirectory": "course",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "private, max-age=31536000, immutable" }]
+    }
+  ]
 }

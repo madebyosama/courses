@@ -35,7 +35,15 @@ mkdirSync(OUT + 'media', { recursive: true })
 for (const f of readdirSync(OUT)) if (f !== 'media') rmSync(OUT + f, { recursive: true })
 cpSync('brand', OUT + 'assets', { recursive: true })
 copyFileSync('brand/logo.svg', OUT + 'favicon.svg')
-writeFileSync(OUT + 'assets/course.css', readFileSync('theme.css', 'utf8') + '\n' + readFileSync('course.css', 'utf8'))
+// Asset links end in ?v=<content hash>, so browsers keep them for a year (vercel.json) and a changed file gets a new address.
+const v = (file, dir = '') => `${file}?v=${createHash('sha1').update(readFileSync(OUT + dir + file)).digest('hex').slice(0, 10)}`
+writeFileSync(OUT + 'assets/course.css', (readFileSync('theme.css', 'utf8') + '\n' + readFileSync('course.css', 'utf8'))
+  .replace(/url\((["']?)(fonts\/[^)"'?]+)\1\)/g, (m, q, f) => existsSync(OUT + 'assets/' + f) ? `url(${q}${v(f, 'assets/')}${q})` : m))
+const CSS = v('assets/course.css'), LOGO = v('assets/logo.svg')
+// Every word of the course, for the home page search. A script, not JSON, so it also loads from a folder. Holds lesson text: keep it locked.
+const plain = file => norm(load(readFileSync(file, 'utf8').replace(/</g, ' <')).text())
+writeFileSync(OUT + 'assets/search.js', `window.SEARCH = ${JSON.stringify(Object.fromEntries([...lessons.map(l => [l.slug, plain(`lessons/${l.slug}.html`)]), ...summary ? [['summary', plain('summary.html')]] : []]))}\n`)
+const SCRIPT = readFileSync('course.js', 'utf8').replace("'assets/search.js'", `'${v('assets/search.js')}'`)
 
 // Rows of the settings menu, above Dark mode.
 const HOME_SETTINGS = `<button class="reset"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.3 7a6.25 6.25 0 1 1-.4 3.5"/></svg>Reset progress</button>`
@@ -48,16 +56,18 @@ const LESSON_SETTINGS = `<div class="text-size" role="group" aria-label="Text si
 const shortcuts = settings => [['/', 'Search'], ...settings.includes('"listen"') ? [['P', 'Play or pause']] : [], ...settings === HOME_SETTINGS ? [] : [['Z', 'Zen mode'], ['L', 'Laser pointer'], ['+', 'Larger text'], ['−', 'Smaller text'], ['C', 'Contents'], ['S', 'Sidebar'], ['←', 'Previous lesson'], ['→', 'Next lesson']], ['T', 'Dark mode'], ['?', 'This list']]
   .map(([key, does]) => `<li>${does}<kbd>${key}</kbd></li>`).join('')
 
+// Next lessons download when the reader points at a link. Prefetch only: a prerender would run course.js and move Continue.
 const page = (title, body, settings) => `<!DOCTYPE html>
 <html lang="${esc(course.lang ?? 'en')}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(title)}</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/course.css">
+<title>${esc(title)}</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="${CSS}">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[href$='.html']:not([target])"},"eagerness":"moderate"}]}</script>
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = (localStorage.getItem('text') ?? '').replace('large', '1'); document.documentElement.dataset.highlight = localStorage.getItem('highlight') ?? ''; document.documentElement.dataset.laser = localStorage.getItem('laser') ?? ''; document.documentElement.dataset.contents = localStorage.getItem('contents') ?? ''; document.documentElement.dataset.zen = localStorage.getItem('zen') ?? ''</script></head>
 ${body.replace('</body>', () => `<button class="settings" aria-label="Settings" title="Settings" popovertarget="settings"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5.25h6.5M13.5 5.25H16M2 12.75h2.5M9.5 12.75H16"/><circle cx="11" cy="5.25" r="2.25"/><circle cx="7" cy="12.75" r="2.25"/></svg></button>
 <div class="menu" id="settings" popover>${settings}<button class="theme" aria-keyshortcuts="T">Dark mode<kbd aria-hidden="true">T</kbd></button>
 <button class="shortcuts" aria-keyshortcuts="?"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4" width="15" height="10" rx="2"/><path d="M4.5 7.25h.01M7.5 7.25h.01M10.5 7.25h.01M13.5 7.25h.01M6 11h6"/></svg>Shortcuts<kbd aria-hidden="true">?</kbd></button></div>
 <dialog class="ask keys" closedby="any" aria-labelledby="keys-title"><form method="dialog"><h2 id="keys-title">Keyboard shortcuts</h2><ul>${shortcuts(settings)}</ul><div><button type="button" class="keys-switch"></button><button autofocus>Close</button></div></form></dialog></body>`)}
-<script>${readFileSync('course.js', 'utf8')}</script>
+<script>${SCRIPT}</script>
 </html>
 `
 
@@ -118,14 +128,11 @@ const card = (l, extra = pills(l)) => `<a class="card" href="${l.slug}.html" dat
 writeFileSync(OUT + 'index.html', page(course.title, `<body class="home">
 <search class="find"><input type="text" aria-label="Search lessons" placeholder="Search lessons" autocomplete="off"><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
 <dialog class="ask" closedby="any" aria-labelledby="ask-title" aria-describedby="ask-text"><form method="dialog"><h2 id="ask-title">Clear all ticks?</h2><p id="ask-text">Every finished lesson loses its tick, and your place is forgotten. This cannot be undone.</p><div><button autofocus>Cancel</button><button class="clear">Clear ticks</button></div></form></dialog>
-<header class="hero"><img src="assets/logo.svg" alt="" width="64" height="64"><h1>${esc(course.title)}</h1>${course.tagline ? `<p>${esc(course.tagline)}</p>` : ''}<a class="continue" hidden>Continue</a><script>document.currentScript.previousElementSibling.hidden = !localStorage.last /* before the first paint, or it pushes the lessons down */</script><p class="found" role="status"></p></header>
+<header class="hero"><img src="${LOGO}" alt="" width="64" height="64"><h1>${esc(course.title)}</h1>${course.tagline ? `<p>${esc(course.tagline)}</p>` : ''}<a class="continue" hidden>Continue</a><script>document.currentScript.previousElementSibling.hidden = !localStorage.last /* before the first paint, or it pushes the lessons down */</script><p class="found" role="status"></p></header>
 <main>${levels.map((l, i) => `<section class="level${i === levels.length - 1 && levels.length > 1 ? ' last' : ''}" id="level-${l.n}" aria-labelledby="level-${l.n}-name">
-<h2 id="level-${l.n}-name"><img src="assets/logo.svg" alt="" width="32" height="32">${esc(l.name)}</h2><div class="cards">${l.lessons.map(x => card(lessons.find(y => y.slug === x.slug))).join('')}</div></section>`).join('\n')}
-${summary ? `<section class="level" id="summary" aria-labelledby="summary-name"><h2 id="summary-name"><img src="assets/logo.svg" alt="" width="32" height="32">Summary</h2><div class="cards">${card(summary, '')}</div></section>` : ''}
+<h2 id="level-${l.n}-name"><img src="${LOGO}" alt="" width="32" height="32">${esc(l.name)}</h2><div class="cards">${l.lessons.map(x => card(lessons.find(y => y.slug === x.slug))).join('')}</div></section>`).join('\n')}
+${summary ? `<section class="level" id="summary" aria-labelledby="summary-name"><h2 id="summary-name"><img src="${LOGO}" alt="" width="32" height="32">Summary</h2><div class="cards">${card(summary, '')}</div></section>` : ''}
 </main></body>`, HOME_SETTINGS))
-// Every word of the course, for the home page search. A script, not JSON, so it also loads from a folder. Holds lesson text: keep it locked.
-const plain = file => norm(load(readFileSync(file, 'utf8').replace(/</g, ' <')).text())
-writeFileSync(OUT + 'assets/search.js', `window.SEARCH = ${JSON.stringify(Object.fromEntries([...lessons.map(l => [l.slug, plain(`lessons/${l.slug}.html`)]), ...summary ? [['summary', plain('summary.html')]] : []]))}\n`)
 
 // ── Lesson pages ────────────────────────────────────────────────────────────────────────────────
 const toc = current => levels.map(l => `<h2>${esc(l.name)}</h2><ol>${l.lessons.map(x =>
@@ -176,7 +183,7 @@ function contents(main) {
 }
 
 const coursePage = ({ slug, title }, head, main, prev, next, { body, nav } = contents(main), sound = player(slug, main)) => writeFileSync(OUT + slug + '.html', page(`${title} · ${course.title}`, `<body class="lesson" data-lesson="${slug}"><div class="progress" aria-hidden="true"></div>
-<nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">${esc(course.title)}</a><div class="toc-list">${toc(slug)}</div></nav>
+<nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="${LOGO}" alt="" width="28" height="28">${esc(course.title)}</a><div class="toc-list">${toc(slug)}</div></nav>
 <button class="toc-toggle" aria-label="Lessons sidebar" title="Lessons sidebar (S)" aria-keyshortcuts="S"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
 <search class="find"><input type="text" aria-label="Search this lesson" placeholder="Search this lesson" autocomplete="off" enterkeyhint="next"><span class="found" role="status"></span><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
 <main><header>${head}</header>
@@ -210,7 +217,7 @@ writeFileSync('spoken.json', JSON.stringify(spoken))
 // Every local link and file the pages mention must exist.
 const files = new Set(readdirSync(OUT, { recursive: true }))
 for (const f of readdirSync(OUT).filter(f => f.endsWith('.html')))
-  for (const [, ref] of readFileSync(OUT + f, 'utf8').matchAll(/ (?:href|src|poster|data-file)="(?!https?:|mailto:|#)([^"#]*)/g)) {
+  for (const [, ref] of readFileSync(OUT + f, 'utf8').matchAll(/ (?:href|src|poster|data-file)="(?!https?:|mailto:|#)([^"#?]*)/g)) {
     assert(files.has(ref), `${f}: broken link ${ref}`)
     used.add(ref)
   }
