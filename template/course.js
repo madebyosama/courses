@@ -298,6 +298,7 @@ const SHORTCUTS = {
   '=': () => $('.larger')?.click(), // the same key on many keyboards, without Shift
   '-': () => $('.smaller')?.click(),
   c: () => { if ($('.parts') && root.dataset.zen !== 'on' && !matchMedia('(max-width: 60rem)').matches) $('.contents-toggle')?.click() }, // only where the rail shows
+  s: () => { if ($('.toc-toggle')?.checkVisibility()) $('.toc-toggle').click() }, // not on phones or in zen mode
   arrowleft: () => $('.pager a')?.click(),
   arrowright: () => $('.pager .next')?.click()
 }

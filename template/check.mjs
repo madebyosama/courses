@@ -340,7 +340,7 @@ try {
   await p.keyboard.press('l')
   assert.equal(await p.evaluate(() => document.documentElement.dataset.laser), 'on')
   await p.keyboard.press('l')
-  for (const [key, name, value] of [['+-', 'text', '1'], ...await p.locator('.parts').count() ? [['cc', 'contents', 'hidden']] : []]) for (const [i, want] of [value, ''].entries()) {
+  for (const [key, name, value] of [['+-', 'text', '1'], ['ss', 'sidebar', 'hidden'], ...await p.locator('.parts').count() ? [['cc', 'contents', 'hidden']] : []]) for (const [i, want] of [value, ''].entries()) {
     await p.keyboard.press(key[i])
     assert.equal(await p.evaluate(n => document.documentElement.dataset[n], name), want, `${key} did not change ${name}`)
   }
@@ -349,8 +349,8 @@ try {
     assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), want, 'T did not change the theme')
   }
   await p.keyboard.press('/')
-  await p.keyboard.type('zpct+l?/')
-  assert.equal(await p.inputValue('.find input'), 'zpct+l?/', 'a shortcut ran while typing')
+  await p.keyboard.type('zpcst+l?/')
+  assert.equal(await p.inputValue('.find input'), 'zpcst+l?/', 'a shortcut ran while typing')
   assert(!(await zen()))
   await p.keyboard.press('Escape')
   await p.keyboard.press('Control+p')

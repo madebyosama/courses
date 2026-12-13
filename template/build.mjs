@@ -45,7 +45,7 @@ const LESSON_SETTINGS = `<div class="text-size" role="group" aria-label="Text si
 <button class="zen" aria-keyshortcuts="Z"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12.5 3.2A7 7 0 1 0 16 9.3"/></svg>Zen mode<kbd aria-hidden="true">Z</kbd></button>`
 
 // The list of keyboard shortcuts. course.js makes them work.
-const shortcuts = settings => [['/', 'Search'], ...settings.includes('"listen"') ? [['P', 'Play or pause']] : [], ...settings === HOME_SETTINGS ? [] : [['Z', 'Zen mode'], ['L', 'Laser pointer'], ['+', 'Larger text'], ['−', 'Smaller text'], ['C', 'Contents'], ['←', 'Previous lesson'], ['→', 'Next lesson']], ['T', 'Dark mode'], ['?', 'This list']]
+const shortcuts = settings => [['/', 'Search'], ...settings.includes('"listen"') ? [['P', 'Play or pause']] : [], ...settings === HOME_SETTINGS ? [] : [['Z', 'Zen mode'], ['L', 'Laser pointer'], ['+', 'Larger text'], ['−', 'Smaller text'], ['C', 'Contents'], ['S', 'Sidebar'], ['←', 'Previous lesson'], ['→', 'Next lesson']], ['T', 'Dark mode'], ['?', 'This list']]
   .map(([key, does]) => `<li>${does}<kbd>${key}</kbd></li>`).join('')
 
 const page = (title, body, settings) => `<!DOCTYPE html>
@@ -177,7 +177,7 @@ function contents(main) {
 
 const coursePage = ({ slug, title }, head, main, prev, next, { body, nav } = contents(main), sound = player(slug, main)) => writeFileSync(OUT + slug + '.html', page(`${title} · ${course.title}`, `<body class="lesson" data-lesson="${slug}"><div class="progress" aria-hidden="true"></div>
 <nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">${esc(course.title)}</a><div class="toc-list">${toc(slug)}</div></nav>
-<button class="toc-toggle" aria-label="Lessons sidebar" title="Lessons sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
+<button class="toc-toggle" aria-label="Lessons sidebar" title="Lessons sidebar (S)" aria-keyshortcuts="S"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
 <search class="find"><input type="text" aria-label="Search this lesson" placeholder="Search this lesson" autocomplete="off" enterkeyhint="next"><span class="found" role="status"></span><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
 <main><header>${head}</header>
 ${body}
