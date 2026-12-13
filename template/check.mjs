@@ -225,6 +225,7 @@ try {
   assert(!(await p.locator('.menu').isVisible()), 'the settings menu is open on load')
   await p.click('.settings')
   for (const name of ['Larger text', 'Laser pointer', 'Contents', 'Zen mode', 'Dark mode']) assert(await p.locator('.menu').getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
+  assert.equal(await p.locator('.menu').getByRole('button', { name: 'Listen along', exact: true }).count(), await p.locator('audio').count(), 'Listen along must show only on pages with audio')
   await p.screenshot({ path: SHOTS + 'settings.png' })
   await p.keyboard.press('Escape')
   assert(!(await p.locator('.menu').isVisible()), 'Esc did not close the settings menu')

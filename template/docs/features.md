@@ -36,7 +36,7 @@ Everything a course made from this template does, where it lives, and how to che
 | Hiding on scroll | Search, settings, the sidebar icon and the audio player slide away while the reader scrolls down and come back on the way up, so nothing covers the text. They stay while the sidebar is open, while one is in use, and when the voice scrolls the page |
 | Settings | The round button at the top right of every page. Opens a menu of the settings below, with a tick by each one that is on. Esc or a click outside closes it |
 | Dark mode | In settings. Follows the system setting until the reader picks one, then remembers it |
-| Audio | In settings, only on pages that have audio. Shows the player. Off on every page load |
+| Listen along | In settings, only on pages that have audio. Shows the player. Off on every page load |
 | Larger text | In settings, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
 | Laser pointer | In settings, on lesson pages. Turns the mouse into a glowing dot in the accent colour, for presenting. Hold and drag to draw a line that fades in under a second. While it is on, dragging does not select text. Remembered on every page. Not on touch screens, which have no mouse |
 | Contents | In settings. Hides the contents rail, or brings it back. Remembered. Only where the rail shows |
