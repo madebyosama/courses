@@ -38,7 +38,7 @@ It may also list media no page uses, and lessons without up-to-date audio. Both 
 ## Check before calling it done
 
 1. `npm test` and `npm run build` pass. No unused media, no lessons without audio.
-2. `npm run check` passes. It opens every page in Chrome, wide and phone-width, light and dark, and tests audio, recordings, the image viewer, contents, theme, ticks and the password page. Needs Google Chrome (or `CHROME=/path/to/chromium`).
+2. `npm run check` passes. It opens every page in Chrome, wide and phone-width, light and dark, and tests audio, recordings, the image viewer, contents, the sidebar and larger text buttons, theme, ticks, the reset button and the password page. Needs Google Chrome (or `CHROME=/path/to/chromium`).
 3. Look at the screenshots in `check/` (not committed): every page in light and dark, the player, the viewer, the password page.
 4. `git status` shows no stray files (`spoken.json`, `node_modules/` and `.venv/` are ignored).
 

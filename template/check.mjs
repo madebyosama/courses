@@ -60,6 +60,24 @@ try {
   assert.equal(await p.locator('.card').count(), lessons.length + (pages.includes('summary.html') ? 1 : 0))
   ok('home page lists every lesson')
 
+  await p.evaluate(slug => localStorage.setItem('done', JSON.stringify([slug])), lessons[0].slug)
+  await p.reload()
+  await p.click('.reset')
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme })
+    await p.waitForTimeout(700) // cards fade in, colours settle
+    await p.screenshot({ path: `${SHOTS}reset-${colorScheme}.png` })
+  }
+  await p.click('.ask button:not(.clear)')
+  assert(!(await p.locator('.ask').isVisible()), 'Cancel did not close the reset question')
+  assert.equal(await p.locator('.card.done').count(), 1, 'cancelling the reset cleared the ticks')
+  await p.click('.reset')
+  await p.click('.ask .clear')
+  assert.equal(await p.locator('.card.done').count(), 0, 'the reset left a tick')
+  await p.reload()
+  assert.equal(await p.locator('.card.done').count(), 0, 'the ticks came back after a reload')
+  ok('reset button asks first, then clears the ticks for good')
+
   // A lesson with AI audio: words light up, a click on a sentence jumps there.
   const synced = []
   for (const f of pages) if (readFileSync(OUT + f, 'utf8').includes('id="words"')) synced.push(f)
@@ -109,7 +127,7 @@ try {
     ok('image viewer opens and closes')
   }
 
-  // Contents, theme and ticks, on the first lesson.
+  // Contents, sidebar, text size, theme and ticks, on the first lesson.
   p = await open(lessons[0].slug + '.html')
   if (await p.locator('.rail').count()) {
     await p.click('.rail')
@@ -118,6 +136,40 @@ try {
     await p.keyboard.press('Escape')
     ok('contents panel opens')
   }
+  await p.click('.toc-toggle')
+  await p.reload()
+  assert(!(await p.locator('.toc').isVisible()), 'the sidebar did not stay hidden')
+  assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'false')
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme })
+    await p.screenshot({ path: `${SHOTS}sidebar-hidden-${colorScheme}.png` })
+  }
+  await p.emulateMedia({ colorScheme: 'light' })
+  await p.click('.toc-toggle')
+  assert(await p.locator('.toc [aria-current]').isVisible(), 'the sidebar did not come back')
+  assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'true')
+  ok('sidebar hides, stays hidden after a reload, and comes back')
+  const textSize = () => p.locator('.prose').evaluate(e => parseFloat(getComputedStyle(e).fontSize))
+  const normal = await textSize()
+  await p.click('.larger')
+  await p.reload()
+  assert(await textSize() > normal, 'the text did not stay larger')
+  assert.equal(await p.getAttribute('.larger', 'aria-pressed'), 'true')
+  for (const colorScheme of ['light', 'dark']) for (const [size, width, height] of [['wide', 1400, 900], ['phone', 390, 844]]) {
+    await p.emulateMedia({ colorScheme })
+    await p.setViewportSize({ width, height })
+    for (const l of lessons) {
+      await p.goto(`${BASE}${l.slug}.html`)
+      assert(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${l.slug} (${size}, larger text): something is wider than the screen`)
+    }
+    await p.goto(`${BASE}${lessons[0].slug}.html`)
+    await p.screenshot({ path: `${SHOTS}larger-text-${size}-${colorScheme}.png` })
+  }
+  await p.emulateMedia({ colorScheme: 'light' })
+  await p.setViewportSize({ width: 1400, height: 900 })
+  await p.click('.larger')
+  assert.equal(await textSize(), normal, 'the text did not go back to its normal size')
+  ok('larger text button works, is remembered, and every lesson still fits')
   await p.click('.theme')
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark')
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight))

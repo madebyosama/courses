@@ -11,6 +11,7 @@ Everything a course made from this template does, where it lives, and how to che
 | Dark last level | The final level is always drawn in the theme's dark colours, as a finale | `.level.last` in `course.css` |
 | Lesson cards | Title, description, a level pill and a reading-time pill. Arrow and lift on hover. Cards fade up one after another | `.card` |
 | Ticks | A ✓ on every card the reader has finished | `course.js`, saved in the browser |
+| Reset button | Round button left of light/dark. Asks first in a popup styled by the theme, then clears every tick | `.reset`, `.ask`, `course.js` |
 | Summary card | A last section linking to the summary, if `summary.html` exists | `build.mjs` |
 
 ## Lesson page, top to bottom
@@ -30,6 +31,8 @@ Everything a course made from this template does, where it lives, and how to che
 |---|---|
 | Light and dark | The round button, top right. Follows the system setting until the reader picks one, then remembers it |
 | Audio button | Headphones, top right, only on pages that have audio. Off on every page load |
+| Larger text button | A+, left of light/dark, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
+| Sidebar button | Between the audio and larger text buttons. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
 | Scrollbars | Accent colour, shown only while scrolling or hovered |
 

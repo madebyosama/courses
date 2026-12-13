@@ -41,7 +41,7 @@ const page = (title, body) => `<!DOCTYPE html>
 <html lang="${esc(course.lang ?? 'en')}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(title)}</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/course.css">
-<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''</script></head>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''</script></head>
 ${body.replace('</body>', () => '<button class="theme" aria-label="Dark mode"></button></body>')}
 <script>${readFileSync('course.js', 'utf8')}</script>
 </html>
@@ -102,6 +102,8 @@ const pills = l => `<span class="pill level-${(l.level.n - 1) % 4 + 1}">${esc(l.
 // ── Home page ───────────────────────────────────────────────────────────────────────────────────
 const card = (l, extra = pills(l)) => `<a class="card" href="${l.slug}.html" data-slug="${l.slug}"><h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><p class="pills">${extra}</p></a>`
 writeFileSync(OUT + 'index.html', page(course.title, `<body class="home">
+<button class="reset" aria-label="Reset progress" title="Reset progress"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.3 7a6.25 6.25 0 1 1-.4 3.5"/></svg></button>
+<dialog class="ask" closedby="any" aria-labelledby="ask-title" aria-describedby="ask-text"><form method="dialog"><h2 id="ask-title">Clear all ticks?</h2><p id="ask-text">Every finished lesson loses its tick. This cannot be undone.</p><div><button autofocus>Cancel</button><button class="clear">Clear ticks</button></div></form></dialog>
 <header class="hero"><img src="assets/logo.svg" alt="" width="64" height="64"><h1>${esc(course.title)}</h1>${course.tagline ? `<p>${esc(course.tagline)}</p>` : ''}</header>
 <main>${levels.map((l, i) => `<section class="level${i === levels.length - 1 && levels.length > 1 ? ' last' : ''}" id="level-${l.n}" aria-labelledby="level-${l.n}-name">
 <h2 id="level-${l.n}-name"><img src="assets/logo.svg" alt="" width="32" height="32">${esc(l.name)}</h2><div class="cards">${l.lessons.map(x => card(lessons.find(y => y.slug === x.slug))).join('')}</div></section>`).join('\n')}
@@ -158,6 +160,8 @@ function contents(main) {
 
 const coursePage = ({ slug, title }, head, main, prev, next, { body, nav } = contents(main)) => writeFileSync(OUT + slug + '.html', page(`${title} · ${course.title}`, `<body class="lesson" data-lesson="${slug}"><div class="progress" aria-hidden="true"></div>
 <nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">${esc(course.title)}</a><div class="toc-list">${toc(slug)}</div></nav>
+<button class="toc-toggle" aria-label="Lessons sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
+<button class="larger" aria-label="Larger text"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 14.5 6 3.5l4.5 11M3 11h6M14 5.5v5M11.5 8h5"/></svg></button>
 <main><header>${head}</header>
 ${body}
 <nav class="pager" aria-label="Previous and next lesson">${prev ? `<a href="${prev.slug}.html"><small>Previous</small>${esc(prev.title)}</a>` : '<a href="index.html"><small>Back to</small>All lessons</a>'}${next ? `<a class="next" href="${next.slug}.html"><small>Next</small>${esc(next.title)}</a>` : '<a class="next" href="index.html"><small>Finished</small>All lessons</a>'}</nav>

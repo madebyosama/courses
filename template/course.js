@@ -57,10 +57,45 @@ const finish = () => {
 }
 if ($('.pager')) new IntersectionObserver(([e]) => e.isIntersecting && finish()).observe($('.pager'))
 paintTicks()
+const reset = $('.reset')
+if (reset) {
+  reset.onclick = () => $('.ask').showModal()
+  $('.ask .clear').onclick = () => {
+    done.clear()
+    localStorage.removeItem('done')
+    paintTicks()
+  }
+}
+
+// Larger lesson text.
+const larger = $('.larger')
+if (larger) {
+  const paintText = () => larger.setAttribute('aria-pressed', root.dataset.text === 'large')
+  larger.onclick = () => {
+    root.dataset.text = root.dataset.text === 'large' ? '' : 'large'
+    localStorage.setItem('text', root.dataset.text)
+    paintText()
+  }
+  paintText()
+}
 
 // Not scrollIntoView: that scrolls the whole page too.
 const toc = $('.toc'), here = toc && $('[aria-current]', toc)
-if (here) toc.scrollTop = here.offsetTop - toc.clientHeight / 2
+const showHere = () => { if (here) toc.scrollTop = here.offsetTop - toc.clientHeight / 2 }
+showHere()
+
+// Hide or show the lesson list. Wide screens only: a phone never shows it.
+const tocToggle = $('.toc-toggle')
+if (tocToggle) {
+  const paintToc = () => tocToggle.setAttribute('aria-expanded', root.dataset.sidebar !== 'hidden')
+  tocToggle.onclick = () => {
+    root.dataset.sidebar = root.dataset.sidebar === 'hidden' ? '' : 'hidden'
+    localStorage.setItem('sidebar', root.dataset.sidebar)
+    paintToc()
+    showHere() // a hidden list forgets where it was scrolled to
+  }
+  paintToc()
+}
 
 if ($('audio')) player($('audio'))
 lightbox($$('article a[href^="media/"]').filter(a => $('img', a)))

@@ -2,9 +2,11 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Video and your own voice · Course Template</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/course.css">
-<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''</script></head>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''</script></head>
 <body class="lesson" data-lesson="video-and-voice"><div class="progress" aria-hidden="true"></div>
 <nav class="toc" aria-label="Lessons"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">Course Template</a><div class="toc-list"><h2>Level 1:</h2><ol><li><a href="welcome.html" data-slug="welcome">Welcome</a></li><li><a href="pictures.html" data-slug="pictures">Pictures and diagrams</a></li></ol><h2>Level 2:</h2><ol><li><a href="video-and-voice.html" data-slug="video-and-voice" aria-current="page">Video and your own voice</a></li><li><a href="listen-along.html" data-slug="listen-along">Listen along</a></li></ol><h2>Level 3:</h2><ol><li><a href="make-it-yours.html" data-slug="make-it-yours">Make it yours</a></li></ol><h2>Summary</h2><ol><li><a href="summary.html" data-slug="summary">Course summary</a></li></ol></div></nav>
+<button class="toc-toggle" aria-label="Lessons sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2.5"/><path d="M6.75 3v12"/></svg></button>
+<button class="larger" aria-label="Larger text"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 14.5 6 3.5l4.5 11M3 11h6M14 5.5v5M11.5 8h5"/></svg></button>
 <main><header><p class="where">Intermediate · Lesson 3 of 5</p><h1>Video and your own voice</h1><p class="subtitle">Add a video, and read a lesson aloud yourself.</p><p class="pills"><span class="pill level-2">Intermediate</span><span class="pill time-short">1 minute</span></p></header>
 <article class="prose"><p>Some things are easier to watch than to read. And some readers would rather listen.</p>
 <p>This lesson shows both.</p>
@@ -87,10 +89,45 @@ const finish = () => {
 }
 if ($('.pager')) new IntersectionObserver(([e]) => e.isIntersecting && finish()).observe($('.pager'))
 paintTicks()
+const reset = $('.reset')
+if (reset) {
+  reset.onclick = () => $('.ask').showModal()
+  $('.ask .clear').onclick = () => {
+    done.clear()
+    localStorage.removeItem('done')
+    paintTicks()
+  }
+}
+
+// Larger lesson text.
+const larger = $('.larger')
+if (larger) {
+  const paintText = () => larger.setAttribute('aria-pressed', root.dataset.text === 'large')
+  larger.onclick = () => {
+    root.dataset.text = root.dataset.text === 'large' ? '' : 'large'
+    localStorage.setItem('text', root.dataset.text)
+    paintText()
+  }
+  paintText()
+}
 
 // Not scrollIntoView: that scrolls the whole page too.
 const toc = $('.toc'), here = toc && $('[aria-current]', toc)
-if (here) toc.scrollTop = here.offsetTop - toc.clientHeight / 2
+const showHere = () => { if (here) toc.scrollTop = here.offsetTop - toc.clientHeight / 2 }
+showHere()
+
+// Hide or show the lesson list. Wide screens only: a phone never shows it.
+const tocToggle = $('.toc-toggle')
+if (tocToggle) {
+  const paintToc = () => tocToggle.setAttribute('aria-expanded', root.dataset.sidebar !== 'hidden')
+  tocToggle.onclick = () => {
+    root.dataset.sidebar = root.dataset.sidebar === 'hidden' ? '' : 'hidden'
+    localStorage.setItem('sidebar', root.dataset.sidebar)
+    paintToc()
+    showHere() // a hidden list forgets where it was scrolled to
+  }
+  paintToc()
+}
 
 if ($('audio')) player($('audio'))
 lightbox($$('article a[href^="media/"]').filter(a => $('img', a)))

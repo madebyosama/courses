@@ -6,12 +6,12 @@ A private online course that is easy to read and easy to listen to, made from yo
 
 ## What every course gets
 
-- A home page of levels and lesson cards, with ticks on finished lessons
-- Lesson pages with a sidebar, "Lesson 3 of 12", a contents rail, reading progress, Previous and Next
+- A home page of levels and lesson cards, with ticks on finished lessons and a button to clear them
+- Lesson pages with a sidebar readers can hide, "Lesson 3 of 12", a contents rail, reading progress, Previous and Next
 - Short, easy lessons written in one tested style ([docs/content-guide.md](docs/content-guide.md))
 - Screenshots and diagrams that open full screen and zoom; short videos; YouTube embeds
 - AI audio that lights up each word as it is spoken, or your own recordings
-- Light and dark mode, phone layout, keyboard and screen-reader support
+- Light and dark mode, a larger text button, phone layout, keyboard and screen-reader support
 - One password per course on Vercel; plain HTML that also works offline
 - A build that refuses anything that would break the page
 
