@@ -1,6 +1,6 @@
 /* Design tokens. To give a course its own design, change this file and brand/. Nothing else.
    course.css uses only these names, so the layout and every feature keep working whatever values you put here.
-   light-dark(light value, dark value): the reader's system setting picks one, and the round button top right switches it.
+   light-dark(light value, dark value): the reader's system setting picks one, and Dark mode in the settings menu switches it.
    The full guide, with what each token paints, is docs/design-system.md. */
 
 /* Fonts. Put the files in brand/fonts/ and name them here. Only ship fonts whose licence allows it.
@@ -77,12 +77,17 @@ table { border-collapse: collapse }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: transparent transparent } .scrolling { scrollbar-color: var(--accent) transparent } }
 
-.theme, .listen, .toc-toggle, .larger, .reset, .find { position: fixed; z-index: 30; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); cursor: pointer }
-.larger, .reset { right: 4rem }
-.listen, .toc-toggle, .find { right: 7rem }
-:is(.listen, .larger)[aria-pressed=true] { background: var(--strong); color: var(--on-strong) }
-.theme:hover, .toc-toggle:hover, .reset:hover, .find:not(.open):hover, :is(.listen, .larger):not([aria-pressed=true]):hover { background: var(--hover) }
-.theme::before { content: ""; width: 1rem; height: 1rem; border: 2px solid; border-radius: 99px; background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
+.settings, .listen, .find { position: fixed; z-index: 30; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); cursor: pointer }
+.listen, .find { right: 4rem }
+.listen[aria-pressed=true] { background: var(--strong); color: var(--on-strong) }
+.settings:is(:hover, :has(+ :popover-open)), .find:not(.open):hover, .listen:not([aria-pressed=true]):hover { background: var(--hover) }
+
+/* The settings menu: one row per setting, with a tick when it is on. */
+.menu { inset: 4rem 1rem auto auto; min-width: 13rem; margin: 0; padding: .4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text) }
+.menu button { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .65rem .75rem; border-radius: .6rem; text-align: left; cursor: pointer }
+.menu button:hover { background: var(--hover) }
+.menu :is([aria-pressed=true], [aria-expanded=true])::after { content: "✓" / ""; margin-left: auto; color: var(--accent); font-weight: 600 }
+.theme::before { content: ""; margin: 1px; width: 1rem; height: 1rem; border: 2px solid; border-radius: 99px; background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
 
 /* Pills: level and reading time, on cards and lesson headers. */
 .pills { display: flex; flex-wrap: wrap; gap: .5rem }
@@ -94,6 +99,8 @@ table { border-collapse: collapse }
 .time-short { background: var(--time-short-bg); color: var(--time-short-text) }
 .time-long { background: var(--time-long-bg); color: var(--time-long-text) }
 .done::after { content: "✓"; color: var(--accent); font-weight: 600; margin-left: .4em }
+/* The lesson the Continue button opens. A finished lesson keeps its tick. */
+.reading:not(.done)::after { content: "▸" / "Continue here"; color: var(--accent); font-size: 1.5rem; line-height: 1 }
 
 /* Home page */
 .hero { display: flex; flex-direction: column; align-items: center; max-width: 56rem; margin: 0 auto; padding: 3rem 1.5rem 2rem; text-align: center }
@@ -101,7 +108,7 @@ table { border-collapse: collapse }
 .hero h1 { font: var(--heading-weight) clamp(3rem, 9vw, 4.5rem)/1.02 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
 .hero p { max-width: 42rem; margin-top: 1.25rem; color: var(--muted); font-size: clamp(1.125rem, 2.5vw, 1.25rem); line-height: 1.55 }
 /* Search: a round button that grows to the left into a text box. */
-.find { display: flex; transition: width .2s }
+.find { display: flex; place-items: stretch; transition: width .2s } /* stretch: the whole circle is the button, not only its icon */
 .find.open { width: min(20rem, 100vw - 9rem); cursor: auto }
 .find button { flex: 0 0 calc(2.5rem - 2px); display: grid; place-items: center; border-radius: 99px; cursor: pointer }
 .find input { flex: 1; min-width: 0; visibility: hidden; outline: none }
@@ -110,7 +117,7 @@ table { border-collapse: collapse }
 .hero .found:empty { margin: 0 }
 .find .found { align-self: center; color: var(--muted); font-size: .85rem; white-space: nowrap }
 /* Left of the audio button, or in its place on a page without audio. */
-.lesson:has(.listen) .find { right: 10rem }
+.lesson:has(.listen) .find { right: 7rem }
 .continue { max-width: 100%; margin-top: 1.75rem; padding: .7rem 1.4rem; border-radius: 99px; background: var(--strong); color: var(--on-strong) }
 .continue:hover { background: var(--strong-hover) }
 .level { padding: 2.5rem 1.5rem 3rem; background: var(--bg); color: var(--text) }
@@ -130,7 +137,7 @@ table { border-collapse: collapse }
 .card p:not(.pills) { margin-top: .5rem; color: var(--muted); font-size: .9375rem }
 .card:hover p:not(.pills) { color: var(--text) }
 .card .pills { margin-top: auto; padding-top: 1rem }
-.card.done::after { position: absolute; right: 1.25rem; bottom: 1.25rem; margin: 0 }
+.card:is(.done, .reading)::after { position: absolute; right: 1.25rem; bottom: 1.25rem; margin: 0 }
 .cards > :nth-child(2) { animation-delay: 60ms } .cards > :nth-child(3) { animation-delay: 120ms } .cards > :nth-child(4) { animation-delay: 180ms } .cards > :nth-child(n+5) { animation-delay: 240ms }
 @keyframes float { 50% { transform: translateY(-6px) rotate(3deg) } }
 @keyframes rise { from { opacity: 0; translate: 0 12px } }
@@ -146,8 +153,6 @@ table { border-collapse: collapse }
 .toc li a:hover { background: var(--hover); color: var(--text) }
 .toc [aria-current] { background: var(--card); color: var(--text); font-weight: 600 }
 @media not (max-width: 60rem) {
-  .listen, .lesson .find { right: 10rem }
-  .lesson:has(.listen) .find { right: 13rem }
   /* Everything that makes room for the sidebar uses this width. */
   :root[data-sidebar=hidden] { --sidebar: 0rem }
   [data-sidebar=hidden] .toc { display: none }
@@ -156,7 +161,7 @@ table { border-collapse: collapse }
 .lesson main { grid-column: 2; width: 100%; max-width: var(--column); margin: 0 auto; padding: 3.5rem 1.5rem 7rem }
 .where { color: var(--muted); font-size: .9rem }
 .lesson h1 { margin: .4rem 0 .8rem; font: var(--heading-weight) clamp(2.4rem, 6vw, 3.5rem)/1.05 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
-/* The larger text button. Every size of lesson text below is multiplied by this. */
+/* The larger text setting. Every size of lesson text below is multiplied by this. */
 :root[data-text=large] { --grow: 1.2 }
 .subtitle { color: var(--muted); font-size: calc(1.2rem * var(--grow, 1)); line-height: 1.5 }
 header .pills { margin: 1.2rem 0 2.5rem }
@@ -198,6 +203,13 @@ header .pills { margin: 1.2rem 0 2.5rem }
 .comments blockquote { white-space: pre-line; font-size: calc(1rem * var(--grow, 1)) }
 .comments figcaption { margin-top: .5rem; color: var(--muted); font-size: calc(.9rem * var(--grow, 1)) }
 .source { margin: 2.5rem 0 1.5rem; color: var(--muted); font-size: calc(.9rem * var(--grow, 1)) }
+.finish { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 2.5rem 0 }
+.finish span:empty { display: none }
+.finish span { font-weight: 600 }
+.finish button { padding: .7rem 1.4rem; border: 1px solid transparent; border-radius: 99px; background: var(--strong); color: var(--on-strong); cursor: pointer }
+.finish button:hover { background: var(--strong-hover) }
+.finish.marked button { padding: .4rem 1rem; border-color: var(--line); background: var(--card); color: var(--text); font-size: .9rem }
+.finish.marked button:hover { background: var(--hover) }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem }
 .pager a { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font: var(--heading-weight) 1.2rem/1.25 var(--font-serif) }
 .pager a:hover { background: var(--hover) }
@@ -299,17 +311,18 @@ html:has(dialog[open]) { overflow: hidden }
 @media (max-width: 60rem) {
   .player { left: 50%; gap: .4rem }
   .timeline { width: clamp(3rem, 16vw, 12rem) }
-  .theme, .listen, .larger, .reset, .find { top: .5rem }
+  .settings, .listen, .find { top: .5rem }
+  .menu { top: 3.5rem }
   .stage { padding: 1rem .5rem }
   .lesson { display: block }
-  .toc { position: static; width: auto; padding: .75rem 13rem .75rem .9rem } /* room for four round buttons */
+  .toc { position: static; width: auto; padding: .75rem 10rem .75rem .9rem } /* room for three round buttons */
   /* Open, the search covers the other buttons: there is no room beside them. */
   .lesson .find.open { z-index: 31; right: 1rem; width: calc(100% - 2rem) }
   .brand { font-size: 1.2rem }
-  .toc-list, .toc-toggle, .parts { display: none }
+  .toc-list, .menu .toc-toggle, .parts { display: none }
   .lesson main { padding-top: 2rem }
   .pager { grid-template-columns: 1fr }
 }
 /* Small phones: the player has six parts and must still fit. */
-@media (max-width: 26rem) { .toc { padding-block: .5rem } .brand { min-height: 2.5rem; font-size: 1rem; overflow-wrap: anywhere } .lesson .brand img { display: none } .player { gap: .15rem; padding-inline: .3rem; font-size: .8rem } .player button:not(.play) { min-width: 2.25rem } }
+@media (max-width: 26rem) { .player { gap: .15rem; padding-inline: .3rem; font-size: .8rem } .player button:not(.play) { min-width: 2.25rem } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { animation: none !important; transition: none !important } }

@@ -5,7 +5,6 @@
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''; document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') ?? ''; document.documentElement.dataset.text = localStorage.getItem('text') ?? ''; document.documentElement.dataset.highlight = localStorage.getItem('highlight') ?? ''</script></head>
 <body class="home">
 <search class="find"><input type="text" aria-label="Search lessons" placeholder="Search lessons" autocomplete="off"><button aria-label="Search" title="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 4 4"/></svg></button></search>
-<button class="reset" aria-label="Reset progress" title="Reset progress"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.3 7a6.25 6.25 0 1 1-.4 3.5"/></svg></button>
 <dialog class="ask" closedby="any" aria-labelledby="ask-title" aria-describedby="ask-text"><form method="dialog"><h2 id="ask-title">Clear all ticks?</h2><p id="ask-text">Every finished lesson loses its tick, and your place is forgotten. This cannot be undone.</p><div><button autofocus>Cancel</button><button class="clear">Clear ticks</button></div></form></dialog>
 <header class="hero"><img src="assets/logo.svg" alt="" width="64" height="64"><h1>Course Template</h1><p>A demo course that shows every feature of this template. Replace it with your own.</p><a class="continue" hidden></a><p class="found" role="status"></p></header>
 <main><section class="level" id="level-1" aria-labelledby="level-1-name">
@@ -15,7 +14,8 @@
 <section class="level last" id="level-3" aria-labelledby="level-3-name">
 <h2 id="level-3-name"><img src="assets/logo.svg" alt="" width="32" height="32">Level 3:</h2><div class="cards"><a class="card" href="make-it-yours.html" data-slug="make-it-yours"><h3>Make it yours</h3><p>Turn this template into your own course in one sitting.</p><p class="pills"><span class="pill level-3">Advanced</span><span class="pill time-short">1 minute</span></p></a></div></section>
 <section class="level" id="summary" aria-labelledby="summary-name"><h2 id="summary-name"><img src="assets/logo.svg" alt="" width="32" height="32">Summary</h2><div class="cards"><a class="card" href="summary.html" data-slug="summary"><h3>Course summary</h3><p>Every lesson in a few lines, and what to do first.</p><p class="pills"></p></a></div></section>
-</main><button class="theme" aria-label="Dark mode"></button></body>
+</main><button class="settings" aria-label="Settings" title="Settings" popovertarget="settings"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5.25h6.5M13.5 5.25H16M2 12.75h2.5M9.5 12.75H16"/><circle cx="11" cy="5.25" r="2.25"/><circle cx="7" cy="12.75" r="2.25"/></svg></button>
+<div class="menu" id="settings" popover><button class="reset"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v4h4M3.3 7a6.25 6.25 0 1 1-.4 3.5"/></svg>Reset progress</button><button class="theme">Dark mode</button></div></body>
 <script>const $ = (q, el = document) => el.querySelector(q)
 const $$ = (q, el = document) => [...el.querySelectorAll(q)]
 
@@ -65,21 +65,34 @@ if (readLine) {
   new ResizeObserver(paintRead).observe(document.body)
 }
 
-// Progress ticks. A lesson counts as done once its end scrolls into view, or its audio ends.
-const done = new Set(JSON.parse(localStorage.getItem('done') || '[]'))
-const paintTicks = () => $$('[data-slug]').forEach(a => a.classList.toggle('done', done.has(a.dataset.slug)))
-const finish = () => {
-  done.add(document.body.dataset.lesson)
-  localStorage.setItem('done', JSON.stringify([...done]))
+// Progress ticks. Only the reader decides that a lesson is finished, with the button at its end.
+// Read from storage every time: another tab may have changed it.
+const done = () => new Set(JSON.parse(localStorage.getItem('done') || '[]'))
+const finish = $('.finish')
+const paintTicks = () => {
+  const slugs = done()
+  $$('[data-slug]').forEach(a => a.classList.toggle('done', slugs.has(a.dataset.slug)))
+  if (!finish) return
+  const marked = slugs.has(document.body.dataset.lesson)
+  finish.classList.toggle('marked', marked)
+  $('span', finish).textContent = marked ? '✓ Finished' : ''
+  $('button', finish).textContent = marked ? 'Undo' : 'Mark as finished'
+}
+if (finish) $('button', finish).onclick = () => {
+  const slugs = done(), slug = document.body.dataset.lesson
+  slugs.delete(slug) || slugs.add(slug)
+  localStorage.setItem('done', JSON.stringify([...slugs]))
   paintTicks()
 }
-if ($('.pager')) new IntersectionObserver(([e]) => e.isIntersecting && finish()).observe($('.pager'))
 paintTicks()
+addEventListener('pageshow', paintTicks) // also runs when the Back button brings this page back
 const reset = $('.reset')
 if (reset) {
-  reset.onclick = () => $('.ask').showModal()
+  reset.onclick = () => {
+    $('.menu').hidePopover() // first, so focus comes back to the settings button
+    $('.ask').showModal()
+  }
   $('.ask .clear').onclick = () => {
-    done.clear()
     localStorage.removeItem('done')
     localStorage.removeItem('last')
     paintTicks()
@@ -92,7 +105,8 @@ if (reset) {
 const last = () => JSON.parse(localStorage.getItem('last') || 'null')
 const goOn = $('.continue')
 function paintContinue() {
-  const title = last() && $$('.card').find(c => c.getAttribute('href') === last().page)?.querySelector('h3').textContent
+  const card = last() && $$('.card').find(c => c.getAttribute('href') === last().page), title = card && $('h3', card).textContent
+  $$('.card').forEach(c => c.classList.toggle('reading', c === card))
   goOn.hidden = !title
   if (title) goOn.href = last().page + '#continue', goOn.textContent = `Continue: ${title}`
 }
@@ -385,7 +399,6 @@ function player(audio) {
   audio.onplay = () => { following = true; play.setAttribute('aria-label', 'Pause'); play.classList.add('on'); tick() }
   audio.onpause = () => { play.setAttribute('aria-label', 'Play'); play.classList.remove('on') }
   audio.onseeked = paint
-  audio.onended = finish
   line.oninput = () => seek(+line.value)
 
   const speeds = [1, 1.25, 1.5, 1.75, 2, .75]

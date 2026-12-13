@@ -47,21 +47,34 @@ if (readLine) {
   new ResizeObserver(paintRead).observe(document.body)
 }
 
-// Progress ticks. A lesson counts as done once its end scrolls into view, or its audio ends.
-const done = new Set(JSON.parse(localStorage.getItem('done') || '[]'))
-const paintTicks = () => $$('[data-slug]').forEach(a => a.classList.toggle('done', done.has(a.dataset.slug)))
-const finish = () => {
-  done.add(document.body.dataset.lesson)
-  localStorage.setItem('done', JSON.stringify([...done]))
+// Progress ticks. Only the reader decides that a lesson is finished, with the button at its end.
+// Read from storage every time: another tab may have changed it.
+const done = () => new Set(JSON.parse(localStorage.getItem('done') || '[]'))
+const finish = $('.finish')
+const paintTicks = () => {
+  const slugs = done()
+  $$('[data-slug]').forEach(a => a.classList.toggle('done', slugs.has(a.dataset.slug)))
+  if (!finish) return
+  const marked = slugs.has(document.body.dataset.lesson)
+  finish.classList.toggle('marked', marked)
+  $('span', finish).textContent = marked ? '✓ Finished' : ''
+  $('button', finish).textContent = marked ? 'Undo' : 'Mark as finished'
+}
+if (finish) $('button', finish).onclick = () => {
+  const slugs = done(), slug = document.body.dataset.lesson
+  slugs.delete(slug) || slugs.add(slug)
+  localStorage.setItem('done', JSON.stringify([...slugs]))
   paintTicks()
 }
-if ($('.pager')) new IntersectionObserver(([e]) => e.isIntersecting && finish()).observe($('.pager'))
 paintTicks()
+addEventListener('pageshow', paintTicks) // also runs when the Back button brings this page back
 const reset = $('.reset')
 if (reset) {
-  reset.onclick = () => $('.ask').showModal()
+  reset.onclick = () => {
+    $('.menu').hidePopover() // first, so focus comes back to the settings button
+    $('.ask').showModal()
+  }
   $('.ask .clear').onclick = () => {
-    done.clear()
     localStorage.removeItem('done')
     localStorage.removeItem('last')
     paintTicks()
@@ -74,7 +87,8 @@ if (reset) {
 const last = () => JSON.parse(localStorage.getItem('last') || 'null')
 const goOn = $('.continue')
 function paintContinue() {
-  const title = last() && $$('.card').find(c => c.getAttribute('href') === last().page)?.querySelector('h3').textContent
+  const card = last() && $$('.card').find(c => c.getAttribute('href') === last().page), title = card && $('h3', card).textContent
+  $$('.card').forEach(c => c.classList.toggle('reading', c === card))
   goOn.hidden = !title
   if (title) goOn.href = last().page + '#continue', goOn.textContent = `Continue: ${title}`
 }
@@ -367,7 +381,6 @@ function player(audio) {
   audio.onplay = () => { following = true; play.setAttribute('aria-label', 'Pause'); play.classList.add('on'); tick() }
   audio.onpause = () => { play.setAttribute('aria-label', 'Play'); play.classList.remove('on') }
   audio.onseeked = paint
-  audio.onended = finish
   line.oninput = () => seek(+line.value)
 
   const speeds = [1, 1.25, 1.5, 1.75, 2, .75]

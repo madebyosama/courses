@@ -1,6 +1,6 @@
 /* Design tokens. To give a course its own design, change this file and brand/. Nothing else.
    course.css uses only these names, so the layout and every feature keep working whatever values you put here.
-   light-dark(light value, dark value): the reader's system setting picks one, and the round button top right switches it.
+   light-dark(light value, dark value): the reader's system setting picks one, and Dark mode in the settings menu switches it.
    The full guide, with what each token paints, is docs/design-system.md. */
 
 /* Fonts. Put the files in brand/fonts/ and name them here. Only ship fonts whose licence allows it.

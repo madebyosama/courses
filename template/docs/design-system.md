@@ -29,7 +29,7 @@ Each colour has a light and a dark value: `light-dark(light, dark)`.
 |---|---|---|
 | `--bg` | The page | `#f5f4ed` / `#141413` |
 | `--panel` | Sidebar, quotes, every other home section, inline code, table headers | `#f1e4d3` / `#1f1e1d` |
-| `--card` | Cards, callouts, code blocks, comments, round buttons, player, reset popup, Previous/Next | `#ffffff` / `#30302e` |
+| `--card` | Cards, callouts, code blocks, comments, round buttons, settings menu, player, reset popup, Previous/Next | `#ffffff` / `#30302e` |
 | `--hover` | Hovered cards and links, `<mark>` highlight | `#f8e6d8` / `#3a3937` |
 | `--line` | Borders, dividers, the sentence under the pointer while listening | `#e5b89c` / `#55534e` |
 
@@ -45,8 +45,8 @@ Each colour has a light and a dark value: `light-dark(light, dark)`.
 | Token | Paints | Template value |
 |---|---|---|
 | `--accent` | Link underlines, ticks, list markers, focus ring, progress line, contents marker, scrollbar, audio slider, card arrow | `#c96442` / `#d97757` |
-| `--strong` | Play button, the active audio and larger text buttons, the word being spoken, the password button, the Clear ticks and Continue buttons | `#b4532f` |
-| `--strong-hover` | Hovered play, password, Clear ticks and Continue buttons | `#9b3a24` |
+| `--strong` | Play button, the active audio button, the word being spoken, the password button, the Clear ticks, Continue and Mark as finished buttons | `#b4532f` |
+| `--strong-hover` | Hovered play, password, Clear ticks, Continue and Mark as finished buttons | `#9b3a24` |
 | `--on-strong` | Text and icons on `--strong` | `#ffffff` |
 
 ### Pills
@@ -66,7 +66,7 @@ Each colour has a light and a dark value: `light-dark(light, dark)`.
 | `--font-mono` | Code, prompts in `<pre>` | system monospace |
 | `--heading-weight` | Weight of display text | `500` |
 | `--heading-tracking` | Letter spacing of big titles | `-.025em` |
-| `--body-size` | Lesson text size. The larger text button shows it 20% bigger | `1.0625rem` (17 px) |
+| `--body-size` | Lesson text size. The larger text setting shows it 20% bigger | `1.0625rem` (17 px) |
 | `--body-leading` | Lesson line height | `1.65` |
 
 ### Shape and space
@@ -126,10 +126,10 @@ Any contrast checker works, such as the one in Chrome's DevTools colour picker, 
 
 | Class | Element |
 |---|---|
-| `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear`, `find`, `open`, `continue`, `found` | Home page |
-| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `pager`, `next` | Lesson page |
+| `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear`, `find`, `open`, `continue`, `reading`, `found` | Home page |
+| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `finish`, `marked`, `pager`, `next` | Lesson page |
 | `progress`, `parts`, `rail`, `sub`, `on`, `panel` | Reading progress and contents |
-| `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Theme and audio |
+| `settings`, `menu`, `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Settings and audio |
 | `lightbox`, `stage`, `zoomed`, `tools`, `in`, `out`, `close`, `prev`, `forward` | Image viewer |
 | `lock` | Password page |
 | `scrolling` | Scrollbars |

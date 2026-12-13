@@ -10,10 +10,11 @@ Everything a course made from this template does, where it lives, and how to che
 | Levels | One section per level, its name and the logo (spins on hover). Sections alternate between the page and panel colours | `build.mjs`, `.level` in `course.css` |
 | Dark last level | The final level is always drawn in the theme's dark colours, as a finale | `.level.last` in `course.css` |
 | Lesson cards | Title, description, a level pill and a reading-time pill. Arrow and lift on hover. Cards fade up one after another | `.card` |
-| Ticks | A ✓ on every card the reader has finished | `course.js`, saved in the browser |
+| Ticks | A ✓ on every card the reader has marked as finished | `course.js`, saved in the browser |
+| Continue mark | A ▸ on the card of the lesson the Continue button opens, unless it already has a tick | `.reading`, `course.js` |
 | Search | The magnifier, top right. It grows into a text box; typing hides every card whose lesson does not hold all the words. Searches titles, descriptions and the full lesson text, ignoring case and accents. Esc or the magnifier closes it | `.find`, `course.js`, `assets/search.js` (written by `build.mjs`, loaded on the first search) |
 | Continue | A button under the tagline that opens the last lesson at the same place, in the text and in the audio. After the end of a lesson it offers the next one. Hidden until a lesson has been opened | `.continue`, `course.js`, saved in the browser |
-| Reset button | Round button left of light/dark. Asks first in a popup styled by the theme, then clears every tick and the Continue button | `.reset`, `.ask`, `course.js` |
+| Reset progress | In the settings menu. Asks first in a popup styled by the theme, then clears every tick and the Continue button | `.reset`, `.ask`, `course.js` |
 | Summary card | A last section linking to the summary, if `summary.html` exists | `build.mjs` |
 
 ## Lesson page, top to bottom
@@ -25,16 +26,18 @@ Everything a course made from this template does, where it lives, and how to che
 5. **The lesson** (see [content-guide.md](content-guide.md) for every element).
 6. **Useful comments from readers**, if `comments.json` has any for this lesson.
 7. **Source credit**, if the lesson has a `source` in `course.json`.
-8. **Previous and Next** cards. The first lesson's Previous goes home; the last goes to the summary, then home.
+8. **Mark as finished**: ticks the lesson on the home page and in the sidebar. The button then gives way to "✓ Finished" and a separate Undo button.
+9. **Previous and Next** cards. The first lesson's Previous goes home; the last goes to the summary, then home.
 
 ## Always on screen
 
 | Feature | Detail |
 |---|---|
-| Light and dark | The round button, top right. Follows the system setting until the reader picks one, then remembers it |
+| Settings | The round button at the top right of every page. Opens a menu of the settings below, with a tick by each one that is on. Esc or a click outside closes it |
+| Dark mode | In settings. Follows the system setting until the reader picks one, then remembers it |
 | Audio button | Headphones, top right, only on pages that have audio. Off on every page load |
-| Larger text button | A+, left of light/dark, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
-| Sidebar button | Between the audio and larger text buttons. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
+| Larger text | In settings, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
+| Lessons sidebar | In settings, on lesson pages. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
 | Search in the lesson | The magnifier, leftmost of the round buttons, grows into a box. Every match lights up and the box shows "2 of 7". Enter goes to the next one, Shift+Enter back, Esc closes. Ignores case and accents. On phones it covers the other buttons while open |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
 | Scrollbars | Accent colour, shown only while scrolling or hovered |
@@ -54,7 +57,7 @@ Two kinds of audio. A lesson has at most one.
 | Text selectable while listening | No (clicks play sentences) | Yes |
 | After the text changes | Player hidden until `npm run audio` runs again | Keeps playing; re-record it yourself |
 
-Both: the file downloads only when the reader turns audio on, with a percentage; the speed (1× to 2×, and 0.75×) is remembered; reaching the end ticks the lesson as finished.
+Both: the file downloads only when the reader turns audio on, with a percentage; the speed (1× to 2×, and 0.75×) is remembered.
 
 ## Pictures and video
 
@@ -66,7 +69,7 @@ Both: the file downloads only when the reader turns audio on, with a percentage;
 
 ## Progress
 
-A lesson counts as finished when the reader reaches its Previous/Next cards, or its audio ends. Progress stays in that browser (localStorage). No accounts.
+A lesson is finished only when the reader presses **Mark as finished** at its end. Scrolling or listening to the end does not tick it. Progress stays in that browser (localStorage). No accounts.
 
 ## Password (online only)
 

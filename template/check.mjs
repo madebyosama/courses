@@ -49,7 +49,7 @@ try {
   // Every page: no errors, nothing wider than a phone, screenshots in both themes.
   for (const f of pages) for (const scheme of ['light', 'dark']) for (const [size, width, height] of [['wide', 1400, 900], ['phone', 390, 844]]) {
     const p = await open(f, { width, height, scheme })
-    await p.waitForTimeout(700) // let the cards finish fading in
+    if (f === 'index.html') await p.waitForTimeout(700) // let the cards finish fading in
     assert(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${f} (${size}, ${scheme}): something is wider than the screen`)
     if (size === 'wide' || f === 'index.html' || f === pages.find(x => x !== 'index.html')) await p.screenshot({ path: `${SHOTS}${f.replace('.html', '')}-${size}-${scheme}.png`, fullPage: size === 'wide' && f === 'index.html' })
     await p.close()
@@ -57,12 +57,16 @@ try {
   ok(`${pages.length} pages fit a phone and a wide screen, in light and dark`)
 
   let p = await open('index.html')
+  const setting = async name => {
+    if (!(await p.locator('.menu').isVisible())) await p.click('.settings')
+    await p.click(name)
+  }
   assert.equal(await p.locator('.card').count(), lessons.length + (pages.includes('summary.html') ? 1 : 0))
   ok('home page lists every lesson')
 
   await p.evaluate(slug => localStorage.setItem('done', JSON.stringify([slug])), lessons[0].slug)
   await p.reload()
-  await p.click('.reset')
+  await setting('.reset')
   for (const colorScheme of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme })
     await p.waitForTimeout(700) // cards fade in, colours settle
@@ -71,7 +75,7 @@ try {
   await p.click('.ask button:not(.clear)')
   assert(!(await p.locator('.ask').isVisible()), 'Cancel did not close the reset question')
   assert.equal(await p.locator('.card.done').count(), 1, 'cancelling the reset cleared the ticks')
-  await p.click('.reset')
+  await setting('.reset')
   await p.click('.ask .clear')
   assert.equal(await p.locator('.card.done').count(), 0, 'the reset left a tick')
   await p.reload()
@@ -82,7 +86,9 @@ try {
   const bodies = Object.fromEntries(lessons.map(l => [l.slug, readFileSync(`lessons/${l.slug}.html`, 'utf8').replace(/<[^>]*>/g, ' ').toLowerCase()]))
   const target = lessons.at(-1), others = lessons.slice(0, -1).map(l => `${bodies[l.slug]} ${l.title} ${l.description}`.toLowerCase()).join(' ')
   const rare = bodies[target.slug].match(/\b[a-z]{5,}\b/g).find(w => !others.includes(w) && !`${target.title} ${target.description}`.toLowerCase().includes(w))
-  await p.click('.find button')
+  const circle = await p.locator('.find').boundingBox()
+  await p.mouse.click(circle.x + circle.width / 2, circle.y + 5) // the edge of the circle, not its icon
+  assert(await p.locator('.find input').isVisible(), 'the edge of the search button does nothing')
   if (rare) {
     await p.keyboard.type(rare.toUpperCase())
     await p.waitForFunction(slug => document.querySelector(`.card[data-slug="${slug}"]`).checkVisibility(), target.slug)
@@ -103,6 +109,8 @@ try {
   await p.evaluate(() => document.querySelector('article').children[3].scrollIntoView())
   const before = await place()
   await p.goto(BASE)
+  assert.equal(await p.locator('.card.reading:not(.done)').getAttribute('data-slug'), lessons[0].slug, 'the lesson to continue is not marked')
+  await p.waitForTimeout(700) // let the cards finish fading in
   await p.screenshot({ path: SHOTS + 'continue.png' })
   await p.click('.continue')
   await p.waitForURL(`**/${lessons[0].slug}.html#continue`)
@@ -214,7 +222,15 @@ try {
   assert.equal(await p.evaluate(() => CSS.highlights.get('match').size + CSS.highlights.get('match-now').size), 0, 'closing the search left matches lit')
   ok('search inside a lesson finds, counts and steps through matches')
 
-  await p.click('.toc-toggle')
+  assert(!(await p.locator('.menu').isVisible()), 'the settings menu is open on load')
+  await p.click('.settings')
+  for (const name of ['Lessons sidebar', 'Larger text', 'Dark mode']) assert(await p.getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
+  await p.screenshot({ path: SHOTS + 'settings.png' })
+  await p.keyboard.press('Escape')
+  assert(!(await p.locator('.menu').isVisible()), 'Esc did not close the settings menu')
+  ok('settings menu opens and closes')
+
+  await setting('.toc-toggle')
   await p.reload()
   assert(!(await p.locator('.toc').isVisible()), 'the sidebar did not stay hidden')
   assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'false')
@@ -223,13 +239,13 @@ try {
     await p.screenshot({ path: `${SHOTS}sidebar-hidden-${colorScheme}.png` })
   }
   await p.emulateMedia({ colorScheme: 'light' })
-  await p.click('.toc-toggle')
+  await setting('.toc-toggle')
   assert(await p.locator('.toc [aria-current]').isVisible(), 'the sidebar did not come back')
   assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'true')
   ok('sidebar hides, stays hidden after a reload, and comes back')
   const textSize = () => p.locator('.prose').evaluate(e => parseFloat(getComputedStyle(e).fontSize))
   const normal = await textSize()
-  await p.click('.larger')
+  await setting('.larger')
   await p.reload()
   assert(await textSize() > normal, 'the text did not stay larger')
   assert.equal(await p.getAttribute('.larger', 'aria-pressed'), 'true')
@@ -245,15 +261,23 @@ try {
   }
   await p.emulateMedia({ colorScheme: 'light' })
   await p.setViewportSize({ width: 1400, height: 900 })
-  await p.click('.larger')
+  await setting('.larger')
   assert.equal(await textSize(), normal, 'the text did not go back to its normal size')
   ok('larger text button works, is remembered, and every lesson still fits')
-  await p.click('.theme')
+  await setting('.theme')
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark')
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight))
   await p.waitForTimeout(500)
-  assert((await p.evaluate(() => localStorage.getItem('done') ?? '')).includes(lessons[0].slug))
-  ok('theme button works, and reaching the end ticks the lesson')
+  const ticked = () => p.locator(`.toc a.done[data-slug="${lessons[0].slug}"]`).count()
+  assert.equal(await ticked(), 0, 'reaching the end ticked the lesson by itself')
+  await p.click('text=Mark as finished')
+  assert.equal(await ticked(), 1, 'Mark as finished did not tick the lesson')
+  await p.screenshot({ path: SHOTS + 'finished.png' })
+  await p.reload()
+  assert.equal(await ticked(), 1, 'the tick was not remembered')
+  await p.click('.finish >> text=Undo')
+  assert.equal(await ticked(), 0, 'Undo left the tick')
+  ok('dark mode works, and only the Mark as finished button ticks a lesson')
 
   for (const scheme of ['light', 'dark']) {
     p = await open('lock.html', { width: 1000, height: 700, scheme })
