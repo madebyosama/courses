@@ -33,11 +33,15 @@ Everything a course made from this template does, where it lives, and how to che
 
 | Feature | Detail |
 |---|---|
+| Hiding on scroll | Search, settings, the sidebar icon and the audio player slide away while the reader scrolls down and come back on the way up, so nothing covers the text. They stay while the sidebar is open, while one is in use, and when the voice scrolls the page |
 | Settings | The round button at the top right of every page. Opens a menu of the settings below, with a tick by each one that is on. Esc or a click outside closes it |
 | Dark mode | In settings. Follows the system setting until the reader picks one, then remembers it |
-| Audio button | Headphones, top right, only on pages that have audio. Off on every page load |
+| Audio | In settings, only on pages that have audio. Shows the player. Off on every page load |
 | Larger text | In settings, on lesson pages and the summary. Makes the lesson text 20% larger, or normal again. Remembered on every page. Phones have it too |
-| Lessons sidebar | In settings, on lesson pages. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
+| Laser pointer | In settings, on lesson pages. Turns the mouse into a glowing dot in the accent colour, for presenting. Hold and drag to draw a line that fades in under a second. While it is on, dragging does not select text. Remembered on every page. Not on touch screens, which have no mouse |
+| Contents | In settings. Hides the contents rail, or brings it back. Remembered. Only where the rail shows |
+| Zen mode | In settings, on lesson pages. Hides the sidebar, search, settings, contents, progress line and audio player. One round button, top right, ends it. Remembered from lesson to lesson. Audio that is playing goes on |
+| Sidebar button | The plain icon in the corner of the sidebar. With the sidebar hidden, it sits at the top left of the page. Hides the lesson list and re-centres the text, or brings it back. Remembered on every page. Hidden at 60rem and narrower |
 | Search in the lesson | The magnifier, leftmost of the round buttons, grows into a box. Every match lights up and the box shows "2 of 7". Enter goes to the next one, Shift+Enter back, Esc closes. Ignores case and accents. On phones it covers the other buttons while open |
 | Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
 | Scrollbars | Accent colour, shown only while scrolling or hovered |

@@ -128,7 +128,7 @@ try {
   if (synced.length) {
     p = await open(synced[0])
     assert(!(await p.locator('.lit').isVisible()), 'the highlight button shows before audio is on')
-    await p.click('.listen')
+    await setting('.listen')
     await p.waitForSelector('body.listening.synced', { timeout: 15000 })
     await p.click('.play')
     await p.waitForTimeout(2000)
@@ -148,7 +148,7 @@ try {
     const lit = await colours()
     await p.click('.lit')
     await p.reload()
-    await p.click('.listen')
+    await setting('.listen')
     await p.waitForSelector('body.listening.synced', { timeout: 15000 })
     assert((await colours()).every((c, i) => c !== lit[i]), 'words or hovered sentences still light up with highlighting off')
     assert.equal(await p.getAttribute('.lit', 'aria-pressed'), 'false')
@@ -174,7 +174,7 @@ try {
   const recorded = pages.find(f => /\.recording\.(m4a|mp3)"/.test(readFileSync(OUT + f, 'utf8')))
   if (recorded) {
     p = await open(recorded)
-    await p.click('.listen')
+    await setting('.listen')
     await p.waitForSelector('body.listening', { timeout: 15000 })
     await p.click('.play')
     await p.waitForTimeout(1500)
@@ -224,13 +224,13 @@ try {
 
   assert(!(await p.locator('.menu').isVisible()), 'the settings menu is open on load')
   await p.click('.settings')
-  for (const name of ['Lessons sidebar', 'Larger text', 'Dark mode']) assert(await p.getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
+  for (const name of ['Larger text', 'Laser pointer', 'Contents', 'Zen mode', 'Dark mode']) assert(await p.locator('.menu').getByRole('button', { name, exact: true }).isVisible(), `settings has no "${name}"`)
   await p.screenshot({ path: SHOTS + 'settings.png' })
   await p.keyboard.press('Escape')
   assert(!(await p.locator('.menu').isVisible()), 'Esc did not close the settings menu')
   ok('settings menu opens and closes')
 
-  await setting('.toc-toggle')
+  await p.click('.toc-toggle')
   await p.reload()
   assert(!(await p.locator('.toc').isVisible()), 'the sidebar did not stay hidden')
   assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'false')
@@ -239,10 +239,78 @@ try {
     await p.screenshot({ path: `${SHOTS}sidebar-hidden-${colorScheme}.png` })
   }
   await p.emulateMedia({ colorScheme: 'light' })
-  await setting('.toc-toggle')
+  await p.click('.toc-toggle')
   assert(await p.locator('.toc [aria-current]').isVisible(), 'the sidebar did not come back')
   assert.equal(await p.getAttribute('.toc-toggle', 'aria-expanded'), 'true')
   ok('sidebar hides, stays hidden after a reload, and comes back')
+  const cursor = () => p.locator('article p').first().evaluate(e => getComputedStyle(e).cursor)
+  await setting('.laser')
+  await p.reload()
+  assert((await cursor()).includes('svg'), 'the laser pointer was not remembered')
+  const inked = () => p.locator('.trail').evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v))
+  await p.mouse.move(600, 320)
+  await p.mouse.down()
+  for (let i = 1; i <= 30; i++) await p.mouse.move(600 + i * 14, 320 + Math.sin(i / 4) * 60)
+  assert(await inked(), 'dragging the laser drew nothing')
+  await p.screenshot({ path: SHOTS + 'laser.png' })
+  await p.mouse.up()
+  await p.waitForTimeout(1100)
+  assert(!(await inked()), 'the laser line did not fade')
+  await setting('.laser')
+  assert.equal(await cursor(), 'auto', 'the laser pointer did not turn off')
+  ok('laser pointer turns on, is remembered, draws a line that fades, and turns off')
+
+  // The top buttons and the player: they stay beside an open sidebar, and hide on the way down without one.
+  const hasAudio = await p.locator('.listen').count()
+  if (hasAudio) {
+    await setting('.listen')
+    await p.waitForSelector('body.listening', { timeout: 15000 })
+  }
+  const shown = () => p.evaluate(() => ['.settings', '.find', '.player'].filter(s => document.querySelector(s)?.checkVisibility({ opacityProperty: true })).length)
+  const all = hasAudio ? 3 : 2
+  const scroll = async by => { await p.mouse.wheel(0, by); await p.waitForTimeout(500) }
+  await p.click('h1') // closes the settings menu. After Esc the button keeps the keyboard focus, so it would stay.
+  await p.waitForTimeout(600)
+  await scroll(600)
+  assert.equal(await shown(), all, 'the buttons hid beside an open sidebar')
+  await p.click('.toc-toggle')
+  await scroll(200)
+  assert.equal(await shown(), 0, 'the buttons or the player did not hide on the way down')
+  await scroll(-100)
+  assert.equal(await shown(), all, 'the buttons or the player did not come back on the way up')
+  if (hasAudio) {
+    await p.evaluate(() => { scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('audio').currentTime = document.querySelector('audio').duration * .7 })
+    await p.waitForTimeout(600)
+    await p.click('.sync')
+    await p.waitForTimeout(800)
+    assert(await p.evaluate(() => scrollY > 200), 'the page did not go to the spoken word')
+    assert.equal(await shown(), all, 'the player hid when the voice scrolled the page')
+    await setting('.listen')
+  }
+  await scroll(-5000)
+  await p.click('.toc-toggle')
+  ok('top buttons and player hide on the way down, but not beside the sidebar or while following the voice')
+
+  if (await p.locator('.parts').count()) {
+    await setting('.contents-toggle')
+    await p.reload()
+    assert(!(await p.locator('.rail').isVisible()), 'the contents rail did not stay hidden')
+    await setting('.contents-toggle')
+    assert(await p.locator('.rail').isVisible(), 'the contents rail did not come back')
+    ok('contents rail hides, stays hidden after a reload, and comes back')
+  }
+
+  await setting('.zen')
+  await p.reload()
+  for (const s of ['.toc', '.toc-toggle', '.find', '.settings', '.menu', '.parts', '.progress', '.player']) assert.equal(await p.locator(`${s}:visible`).count(), 0, `zen mode shows ${s}`)
+  for (const [size, width, height] of [['phone', 390, 844], ['wide', 1400, 900]]) {
+    await p.setViewportSize({ width, height })
+    await p.screenshot({ path: `${SHOTS}zen-${size}.png` })
+  }
+  await p.click('.zen-off')
+  assert(await p.locator('.settings').isVisible() && await p.locator('.toc').isVisible() && !(await p.locator('.zen-off').isVisible()), 'zen mode did not end')
+  ok('zen mode leaves only its own button, is remembered, and ends')
+
   const textSize = () => p.locator('.prose').evaluate(e => parseFloat(getComputedStyle(e).fontSize))
   const normal = await textSize()
   await setting('.larger')

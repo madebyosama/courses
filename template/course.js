@@ -21,6 +21,18 @@ themeButton.onclick = () => {
 }
 paintTheme()
 
+// The top buttons and the player hide on the way down (.down in course.css), but never beside an open sidebar.
+// Starts late, like the scrollbars below.
+let followed = 0 // when the voice last scrolled the page: that must not take the pause button away
+setTimeout(() => {
+  let before = scrollY
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - before) < 8) return
+    if (Date.now() - followed > 1000) root.classList.toggle('down', scrollY > before && scrollY > 80 && !$('.toc-list')?.offsetWidth)
+    before = scrollY
+  }, { passive: true })
+}, 500)
+
 // Show a scrollbar only while its own area scrolls. Starts late, to ignore the jumps a page makes as it opens.
 setTimeout(() => addEventListener('scroll', ({ target }) => {
   const el = target === document ? root : target
@@ -202,16 +214,84 @@ function searchLesson(article, input) {
   }
 }
 
-// Larger lesson text.
-const larger = $('.larger')
-if (larger) {
-  const paintText = () => larger.setAttribute('aria-pressed', root.dataset.text === 'large')
-  larger.onclick = () => {
-    root.dataset.text = root.dataset.text === 'large' ? '' : 'large'
-    localStorage.setItem('text', root.dataset.text)
-    paintText()
+// Larger lesson text, the laser pointer, and the contents rail, which is on until hidden. course.css does the work.
+for (const [name, key, on, hides] of [['.larger', 'text', 'large'], ['.laser', 'laser', 'on'], ['.contents-toggle', 'contents', 'hidden', true]]) {
+  const button = $(name)
+  if (!button) continue
+  const paint = () => button.setAttribute('aria-pressed', (root.dataset[key] === on) !== !!hides)
+  button.onclick = () => {
+    root.dataset[key] = root.dataset[key] === on ? '' : on
+    localStorage.setItem(key, root.dataset[key])
+    paint()
   }
-  paintText()
+  paint()
+}
+
+// Zen mode: one button in settings turns it on, the only button left turns it off.
+for (const button of $$('.zen, .zen-off')) button.onclick = () => {
+  const on = button.matches('.zen')
+  root.dataset.zen = on ? 'on' : ''
+  localStorage.setItem('zen', root.dataset.zen)
+  root.classList.remove('down')
+  if (on) $('.menu').hidePopover()
+  $(on ? '.zen-off' : '.settings').focus() // the button just pressed is gone
+}
+
+// Laser pointer. Hold the mouse and drag to draw a line that thins towards its tail and is gone in under a second.
+if ($('.laser')) {
+  const canvas = document.createElement('canvas'), pen = canvas.getContext('2d'), FADE = 850, TAIL = 42
+  canvas.className = 'trail'
+  canvas.ariaHidden = true
+  document.body.append(canvas)
+  // A cursor image cannot read the theme's colours, so it is made here, again whenever light and dark switch.
+  const tint = () => {
+    const colour = getComputedStyle(canvas).color
+    const dot = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><radialGradient id="g"><stop offset=".25" stop-color="${colour}"/><stop offset=".4" stop-color="${colour}" stop-opacity=".45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient><circle cx="16" cy="16" r="16" fill="url(#g)"/><circle cx="16" cy="16" r="2" fill="#fff"/></svg>`
+    root.style.setProperty('--laser', `url("data:image/svg+xml,${encodeURIComponent(dot)}")`)
+  }
+  tint()
+  themeButton.addEventListener('click', tint)
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tint)
+
+  let points = [], drawing = false, dragged = false, frame = 0
+  const ease = t => 1 - (1 - Math.max(0, t)) ** 3
+  const draw = () => {
+    const now = performance.now()
+    points = points.filter(p => now - p.t < FADE)
+    pen.clearRect(0, 0, innerWidth, innerHeight)
+    points.forEach((p, i) => {
+      const a = points[i - 1], b = points[i - 2] ?? a
+      if (!a) return
+      pen.lineWidth = Math.max(.1, 6.8 * Math.min(ease(1 - (points.length - 1 - i) / TAIL), ease(1 - (now - p.t) / FADE)))
+      pen.beginPath()
+      pen.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2)
+      pen.quadraticCurveTo(a.x, a.y, (a.x + p.x) / 2, (a.y + p.y) / 2) // a curve, so a fast move has no corners
+      pen.stroke()
+    })
+    frame = points.length ? requestAnimationFrame(draw) : 0
+  }
+  const add = e => {
+    const a = points.at(-1) ?? { x: e.clientX, y: e.clientY }
+    points.push({ x: a.x + (e.clientX - a.x) * .58, y: a.y + (e.clientY - a.y) * .58, t: performance.now() }) // smooths a shaky hand
+    frame ||= requestAnimationFrame(draw)
+  }
+  addEventListener('pointerdown', e => {
+    dragged = false
+    if (root.dataset.laser !== 'on' || e.pointerType === 'touch' || e.button || !e.target.closest('main')) return
+    canvas.width = innerWidth * devicePixelRatio
+    canvas.height = innerHeight * devicePixelRatio
+    pen.scale(devicePixelRatio, devicePixelRatio)
+    pen.lineCap = 'round'
+    pen.strokeStyle = getComputedStyle(canvas).color
+    points = []
+    drawing = true
+    add(e)
+  })
+  addEventListener('pointermove', e => { if (drawing) { dragged = true; add(e) } })
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { drawing = false })
+  addEventListener('dragstart', e => { if (drawing) e.preventDefault() })
+  // Pointing at a link or a sentence must not open or play it.
+  addEventListener('click', e => { if (dragged && root.dataset.laser === 'on' && e.target.closest('main')) e.preventDefault(), e.stopPropagation() }, true)
 }
 
 // Not scrollIntoView: that scrolls the whole page too.
@@ -290,6 +370,7 @@ function player(audio) {
   }
   const goTo = word => {
     const { top } = word.getBoundingClientRect()
+    followed = Date.now()
     scrollBy({ top: top - innerHeight * .3, behavior: Math.abs(top) > innerHeight * 2 ? 'instant' : 'auto' })
   }
   const tick = () => { paint(); if (!audio.paused) requestAnimationFrame(tick) }

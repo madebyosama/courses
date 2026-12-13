@@ -24,7 +24,7 @@
 
   /* Brand */
   --accent: light-dark(#c96442, #d97757);  /* link underlines, ticks, list markers, focus ring, progress line, scrollbar */
-  --strong: #b4532f;                       /* play button, active audio button, the spoken word */
+  --strong: #b4532f;                       /* play button, the spoken word */
   --strong-hover: #9b3a24;
   --on-strong: #ffffff;                    /* text and icons on --strong. Keep 4.5:1 contrast */
 

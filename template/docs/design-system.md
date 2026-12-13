@@ -44,8 +44,8 @@ Each colour has a light and a dark value: `light-dark(light, dark)`.
 
 | Token | Paints | Template value |
 |---|---|---|
-| `--accent` | Link underlines, ticks, list markers, focus ring, progress line, contents marker, scrollbar, audio slider, card arrow | `#c96442` / `#d97757` |
-| `--strong` | Play button, the active audio button, the word being spoken, the password button, the Clear ticks, Continue and Mark as finished buttons | `#b4532f` |
+| `--accent` | Link underlines, ticks, list markers, focus ring, progress line, contents marker, scrollbar, audio slider, card arrow, laser pointer | `#c96442` / `#d97757` |
+| `--strong` | Play button, the word being spoken, the password button, the Clear ticks, Continue and Mark as finished buttons | `#b4532f` |
 | `--strong-hover` | Hovered play, password, Clear ticks, Continue and Mark as finished buttons | `#9b3a24` |
 | `--on-strong` | Text and icons on `--strong` | `#ffffff` |
 
@@ -127,7 +127,7 @@ Any contrast checker works, such as the one in Chrome's DevTools colour picker, 
 | Class | Element |
 |---|---|
 | `home`, `hero`, `level`, `last`, `cards`, `card`, `pills`, `pill`, `level-1`…`level-4`, `time-short`, `time-long`, `done`, `reset`, `ask`, `clear`, `find`, `open`, `continue`, `reading`, `found` | Home page |
-| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `finish`, `marked`, `pager`, `next` | Lesson page |
+| `lesson`, `toc`, `toc-list`, `toc-toggle`, `larger`, `laser`, `trail`, `contents-toggle`, `zen`, `zen-off`, `down`, `find`, `open`, `found`, `brand`, `where`, `subtitle`, `prose`, `callout`, `comments`, `source`, `finish`, `marked`, `pager`, `next` | Lesson page |
 | `progress`, `parts`, `rail`, `sub`, `on`, `panel` | Reading progress and contents |
 | `settings`, `menu`, `theme`, `listen`, `player`, `loading`, `play`, `timeline`, `clock`, `sync`, `lit`, `speed`, `audio-on`, `listening`, `synced` | Settings and audio |
 | `lightbox`, `stage`, `zoomed`, `tools`, `in`, `out`, `close`, `prev`, `forward` | Image viewer |
