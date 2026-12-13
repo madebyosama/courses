@@ -1,0 +1,215 @@
+/* Layout and components. Uses only the tokens in theme.css: change those for a new design, not this file.
+   Class names here are a contract with build.mjs and course.js; renaming one breaks a feature. See docs/design-system.md. */
+
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+
+/* A small reset, so every browser starts from the same place. */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid }
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100% }
+body { min-height: 100dvh; background: var(--bg); color: var(--text); font: 1rem/1.5 var(--font-sans); -webkit-font-smoothing: antialiased }
+a { color: inherit; text-decoration: inherit }
+button, input { font: inherit; color: inherit; background: none }
+ol, ul { list-style: none }
+img, video, iframe { display: block; max-width: 100%; height: auto }
+h1, h2, h3, h4, h5 { font-size: inherit; font-weight: inherit }
+table { border-collapse: collapse }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* Scrollbars. Hidden until something scrolls; course.js adds the class. Chrome styles the page's own bar from body. */
+::-webkit-scrollbar { width: 14px; height: 14px }
+::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 99px; background: transparent content-box }
+.scrolling::-webkit-scrollbar-thumb, .scrolling > body::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover { background-color: var(--accent) }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: transparent transparent } .scrolling { scrollbar-color: var(--accent) transparent } }
+
+.theme, .listen { position: fixed; z-index: 30; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); cursor: pointer }
+.listen { right: 4rem }
+.listen[aria-pressed=true] { background: var(--strong); color: var(--on-strong) }
+.theme:hover, .listen:not([aria-pressed=true]):hover { background: var(--hover) }
+.theme::before { content: ""; width: 1rem; height: 1rem; border: 2px solid; border-radius: 99px; background: linear-gradient(90deg, currentColor 50%, transparent 50%) }
+
+/* Pills: level and reading time, on cards and lesson headers. */
+.pills { display: flex; flex-wrap: wrap; gap: .5rem }
+.pill { padding: .25rem .75rem; border-radius: 99px; font-size: .8125rem; font-weight: 500 }
+.level-1 { background: var(--level-1-bg); color: var(--level-1-text) }
+.level-2 { background: var(--level-2-bg); color: var(--level-2-text) }
+.level-3 { background: var(--level-3-bg); color: var(--level-3-text) }
+.level-4 { background: var(--level-4-bg); color: var(--level-4-text) }
+.time-short { background: var(--time-short-bg); color: var(--time-short-text) }
+.time-long { background: var(--time-long-bg); color: var(--time-long-text) }
+.done::after { content: "✓"; color: var(--accent); font-weight: 600; margin-left: .4em }
+
+/* Home page */
+.hero { display: flex; flex-direction: column; align-items: center; max-width: 56rem; margin: 0 auto; padding: 3rem 1.5rem 2rem; text-align: center }
+.hero img { width: 4rem; height: 4rem; margin-bottom: .75rem; animation: float 7s ease-in-out infinite }
+.hero h1 { font: var(--heading-weight) clamp(3rem, 9vw, 4.5rem)/1.02 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
+.hero p { max-width: 42rem; margin-top: 1.25rem; color: var(--muted); font-size: clamp(1.125rem, 2.5vw, 1.25rem); line-height: 1.55 }
+.level { padding: 2.5rem 1.5rem 3rem; background: var(--bg); color: var(--text) }
+.level:nth-of-type(even) { background: var(--panel) }
+/* The last level is always drawn in the dark colours: light-dark() picks them inside it. */
+.level.last { color-scheme: dark; background: var(--bg) }
+.level > * { max-width: 80rem; margin-inline: auto }
+.level h2 { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.75rem; font: var(--heading-weight) clamp(2.25rem, 5vw, 3rem)/1 var(--font-serif); letter-spacing: var(--heading-tracking) }
+.level h2 img { width: 2rem; height: 2rem; transition: rotate .5s }
+.level h2 img:hover { rotate: 180deg }
+.cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)) }
+.card { position: relative; display: flex; flex-direction: column; min-height: 170px; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); transition: background .2s, translate .2s; animation: rise .55s cubic-bezier(.22, 1, .36, 1) both }
+.card:hover { background: var(--hover); translate: 0 -2px }
+.card::before { content: "→"; position: absolute; top: 1rem; right: 1rem; color: var(--accent); font-size: 1.25rem; opacity: 0; transition: opacity .2s, translate .2s }
+.card:hover::before { opacity: 1; translate: 4px }
+.card h3 { padding-right: 1.5rem; font: var(--heading-weight) 1.375rem/1.2 var(--font-serif); letter-spacing: -.01em }
+.card p:not(.pills) { margin-top: .5rem; color: var(--muted); font-size: .9375rem }
+.card:hover p:not(.pills) { color: var(--text) }
+.card .pills { margin-top: auto; padding-top: 1rem }
+.card.done::after { position: absolute; right: 1.25rem; bottom: 1.25rem; margin: 0 }
+.cards > :nth-child(2) { animation-delay: 60ms } .cards > :nth-child(3) { animation-delay: 120ms } .cards > :nth-child(4) { animation-delay: 180ms } .cards > :nth-child(n+5) { animation-delay: 240ms }
+@keyframes float { 50% { transform: translateY(-6px) rotate(3deg) } }
+@keyframes rise { from { opacity: 0; translate: 0 12px } }
+
+/* Lesson pages */
+.lesson { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); line-height: var(--body-leading) }
+.lesson a { text-underline-offset: 3px }
+/* Fixed, not sticky: sticky shakes while the page scrolls. */
+.toc { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem 1rem 2rem; background: var(--panel); font-size: .9rem; line-height: 1.35 }
+.brand { display: flex; align-items: center; gap: .6rem; padding: 0 .6rem; font: var(--heading-weight) 1.5rem/1.2 var(--font-serif) }
+.toc h2 { margin: 1.5rem 0 .35rem; padding: 0 .6rem; font: var(--heading-weight) 1.1rem var(--font-serif) }
+.toc li a { display: block; padding: .4rem .6rem; border-radius: .6rem; color: var(--muted) }
+.toc li a:hover { background: var(--hover); color: var(--text) }
+.toc [aria-current] { background: var(--card); color: var(--text); font-weight: 600 }
+
+.lesson main { grid-column: 2; width: 100%; max-width: var(--column); margin: 0 auto; padding: 3.5rem 1.5rem 7rem }
+.where { color: var(--muted); font-size: .9rem }
+.lesson h1 { margin: .4rem 0 .8rem; font: var(--heading-weight) clamp(2.4rem, 6vw, 3.5rem)/1.05 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
+.subtitle { color: var(--muted); font-size: 1.2rem; line-height: 1.5 }
+header .pills { margin: 1.2rem 0 2.5rem }
+
+.prose { font-size: var(--body-size); overflow-wrap: break-word }
+.prose > * { margin: 0 0 1.15rem }
+.prose :is(h2, h3, h4, h5), .comments h2 { font-family: var(--font-serif); font-weight: var(--heading-weight); line-height: 1.2; letter-spacing: -.01em; margin: 2.4rem 0 .9rem }
+.prose h2, .comments h2 { font-size: 2rem }
+.prose h3 { font-size: 1.6rem }
+.prose h4 { font-size: 1.3rem }
+.prose h5 { font-size: 1.1rem }
+.prose :is(h2, h3, h4, h5) strong { font-weight: inherit }
+.prose :is(strong, b, th) { font-weight: 600 }
+.prose :is(em, i) { font-style: italic }
+.prose a:not(:has(img)), .source a { text-decoration: underline; text-decoration-color: var(--accent) }
+.prose ul { list-style: disc }
+.prose ol { list-style: decimal }
+.prose :is(ul, ol) { padding-left: 1.5rem }
+.prose li { margin: .4rem 0 }
+.prose li::marker { color: var(--accent) }
+.prose hr { border-top: 1px solid var(--line); margin: 2.8rem 0 }
+.prose mark { background: var(--hover); color: inherit; padding: 0 .15em }
+/* No width here: it would cancel the size each image reserves before it loads, and jumps would land short. */
+.prose :is(img, video) { margin: 0 auto; border-radius: var(--radius); border: 1px solid var(--line) }
+.prose video { width: 100% }
+.prose iframe { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); border: 1px solid var(--line) }
+.prose figure { margin: 1.8rem 0 }
+.prose figcaption { margin-top: .6rem; text-align: center; color: var(--muted); font-size: .9rem }
+.prose blockquote { padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--panel) }
+.prose :is(pre, .callout) { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card) }
+.prose pre { white-space: pre-wrap; font: .9rem/1.6 var(--font-mono) }
+.prose :is(blockquote, .callout, li) > :is(p, ul, ol) + :is(p, ul, ol) { margin-top: .8rem }
+.prose :not(pre) > code, .prose kbd { padding: .1em .35em; border-radius: .35rem; background: var(--panel); font: .9em var(--font-mono) }
+.prose table { display: block; overflow-x: auto; width: 100%; font-size: .95rem; line-height: 1.45 }
+.prose :is(th, td) { padding: .55rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.prose th { background: var(--panel) }
+
+.comments figure { margin: 0 0 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card) }
+.comments blockquote { white-space: pre-line }
+.comments figcaption { margin-top: .5rem; color: var(--muted); font-size: .9rem }
+.source { margin: 2.5rem 0 1.5rem; color: var(--muted); font-size: .9rem }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem }
+.pager a { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font: var(--heading-weight) 1.2rem/1.25 var(--font-serif) }
+.pager a:hover { background: var(--hover) }
+.pager small { display: block; margin-bottom: .2rem; color: var(--muted); font: .85rem var(--font-sans) }
+.next { text-align: right }
+
+/* The line along the top follows the scrollbar. */
+.progress { position: fixed; z-index: 40; inset: 0 0 auto; height: 4px; background: var(--accent); transform-origin: left; scale: 0 1; pointer-events: none }
+
+/* Contents of this page: a rail of dashes on the right. Click it to open the list. */
+.lesson main :is(h2, h3, h4, h5) { scroll-margin-top: 2.5rem }
+.parts { position: fixed; z-index: 35; top: 50%; right: .5rem; translate: 0 -50% }
+.rail { display: grid; gap: 5px; padding: .6rem .4rem; border-radius: .6rem; cursor: pointer }
+.rail:is(:hover, :focus-visible), .parts:has(:popover-open) .rail { background: var(--panel) }
+.rail:hover i { opacity: 1 }
+.rail i { width: 12px; height: 2px; border-radius: 2px; background: var(--muted); opacity: .55 }
+.rail i.sub { width: 8px }
+.rail i.on { background: var(--accent); opacity: 1 }
+.panel { inset: 50% 3.25rem auto auto; translate: 0 -50%; width: 17rem; max-height: calc(100dvh - 9rem); margin: 0; padding: 1rem .5rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); font-size: .9rem; line-height: 1.35 }
+.panel p { padding: 0 .6rem .4rem; color: var(--muted) }
+.panel a { display: block; padding: .35rem .6rem; border-radius: .6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
+.panel .sub a { padding-left: 1.5rem }
+.panel a:hover { background: var(--hover); color: var(--text) }
+.panel [aria-current] { color: var(--text); font-weight: 600 }
+
+/* Listening */
+::highlight(sentence) { background-color: var(--line) }
+::highlight(word) { background-color: var(--strong); color: var(--on-strong) }
+.timeline { width: clamp(5rem, 16vw, 12rem); height: 1.5rem; margin: 0; appearance: none; background: none; cursor: pointer }
+.timeline::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--done, 0%), var(--line) 0) }
+.timeline::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--done, 0%), var(--line) 0) }
+.timeline::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 99px; background: var(--accent) }
+.timeline::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 99px; background: var(--accent) }
+.player { position: fixed; z-index: 30; bottom: 1.25rem; left: calc(50% + var(--sidebar) / 2); translate: -50%; display: none; align-items: center; gap: .75rem; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-size: .9rem }
+.audio-on .player { display: flex }
+/* Until the audio has arrived, the player shows only its progress. */
+body:not(.listening) .player > :not(.loading), .listening .loading { display: none }
+.loading { padding: .6rem 1rem; font-variant-numeric: tabular-nums }
+.loading::after { content: " " attr(data-percent) }
+/* With word sync on, a click plays that sentence, so text cannot be selected. */
+.listening.synced article { -webkit-user-select: none; user-select: none }
+.player .sync { display: grid; place-items: center }
+.player button { min-width: 2.75rem; height: 2.75rem; border-radius: 99px; cursor: pointer }
+.player button:hover { background: var(--hover) }
+.player .play { display: grid; place-items: center; background: var(--strong); color: var(--on-strong) }
+.player .play:hover { background: var(--strong-hover) }
+.play path:last-child, .play.on path:first-child { display: none }
+.play.on path:last-child { display: inline }
+.clock { font-variant-numeric: tabular-nums; white-space: nowrap }
+
+/* Image viewer. Always dark, whatever the theme, so pictures stand out. */
+.prose a:has(> img) { display: block; width: fit-content; margin: 0 auto; cursor: zoom-in }
+.lightbox { overflow: hidden; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(20 20 19 / .94); color: #faf9f5 }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto }
+.stage { display: grid; place-items: center; padding: 1rem 4rem; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none }
+.stage img { max-width: 100%; max-height: calc(100dvh - 5.5rem); border-radius: .5rem; cursor: zoom-in }
+.stage.zoomed, .stage.zoomed img { cursor: grab }
+.stage.zoomed:active, .stage.zoomed:active img { cursor: grabbing }
+.lightbox p { z-index: 1; padding: .75rem 1rem 1.25rem; text-align: center; font-size: .9rem; background: #141413 }
+.lightbox button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 99px; background: #30302e; color: inherit; cursor: pointer }
+.lightbox button:hover { background: #4d4c48 }
+.tools { position: absolute; top: 1rem; right: 1rem; display: flex; gap: .5rem }
+.lightbox :is(.prev, .forward) { position: absolute; top: 50%; translate: 0 -50% }
+.lightbox .prev { left: .6rem }
+.lightbox .forward { right: .6rem }
+html:has(.lightbox[open]) { overflow: hidden }
+
+/* Password page (middleware.js). It loads this stylesheet before sign-in, so it wears the course's design too. */
+.lock { display: grid; place-items: center; padding: 1.5rem }
+.lock main { width: min(22rem, 100%); text-align: center }
+.lock h1 { margin: 1rem 0 1.5rem; font: var(--heading-weight) 3rem/1 var(--font-serif); letter-spacing: var(--heading-tracking); text-wrap: balance }
+.lock img { margin: 0 auto }
+.lock label { display: block; margin-bottom: .4rem; text-align: left }
+.lock :is(input, button) { width: 100%; padding: .8rem 1rem; border-radius: var(--radius) }
+.lock input { border: 1px solid var(--line); background: var(--card) }
+.lock button { margin-top: .8rem; background: var(--strong); color: var(--on-strong); cursor: pointer }
+.lock button:hover { background: var(--strong-hover) }
+.lock [role=alert] { margin-top: .8rem }
+
+@media (max-width: 68rem) { .parts { right: 0 } .rail { padding: .6rem .3rem } }
+@media (max-width: 60rem) {
+  .player { left: 50%; gap: .4rem }
+  .timeline { width: clamp(3rem, 16vw, 12rem) }
+  .theme, .listen { top: .5rem }
+  .stage { padding: 1rem .5rem }
+  .lesson { display: block }
+  .toc { position: static; width: auto; padding: .75rem .9rem }
+  .toc-list, .parts { display: none }
+  .lesson main { padding-top: 2rem }
+  .pager { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { animation: none !important; transition: none !important } }

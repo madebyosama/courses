@@ -1,0 +1,52 @@
+/* Design tokens. To give a course its own design, change this file and brand/. Nothing else.
+   course.css uses only these names, so the layout and every feature keep working whatever values you put here.
+   light-dark(light value, dark value): the reader's system setting picks one, and the round button top right switches it.
+   The full guide, with what each token paints, is docs/design-system.md. */
+
+/* Fonts. Put the files in brand/fonts/ and name them here. Only ship fonts whose licence allows it.
+@font-face { font-family: "Heading"; src: url(fonts/heading.woff2) format("woff2"); font-weight: 500; font-display: swap }
+@font-face { font-family: "Body"; src: url(fonts/body.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+*/
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg: light-dark(#f5f4ed, #141413);      /* page */
+  --panel: light-dark(#f1e4d3, #1f1e1d);   /* sidebar, quotes, every other home section, inline code */
+  --card: light-dark(#ffffff, #30302e);    /* cards, prompts (callouts), code blocks, comments, buttons, player */
+  --hover: light-dark(#f8e6d8, #3a3937);   /* hover on cards and links, <mark> */
+  --line: light-dark(#e5b89c, #55534e);    /* borders, dividers, the hovered sentence while listening */
+
+  /* Text */
+  --text: light-dark(#141413, #faf9f5);
+  --muted: light-dark(#5e5d59, #b0aea5);   /* sidebar links, captions, subtitles. Keep 4.5:1 contrast on --bg and --panel */
+
+  /* Brand */
+  --accent: light-dark(#c96442, #d97757);  /* link underlines, ticks, list markers, focus ring, progress line, scrollbar */
+  --strong: #b4532f;                       /* play button, active audio button, the spoken word */
+  --strong-hover: #9b3a24;
+  --on-strong: #ffffff;                    /* text and icons on --strong. Keep 4.5:1 contrast */
+
+  /* Pills: one colour pair per level (levels 5+ reuse 1 to 4), and two for reading time (up to 7 minutes, then longer) */
+  --level-1-bg: #dde4cc; --level-1-text: #4f5c33;
+  --level-2-bg: #f4e3c2; --level-2-text: #7a5518;
+  --level-3-bg: #f4d0b4; --level-3-text: #8f3f1c;
+  --level-4-bg: #eec3b7; --level-4-text: #8a3320;
+  --time-short-bg: #f5ecd2; --time-short-text: #6b5822;
+  --time-long-bg: #f4ddcb; --time-long-text: #8f4522;
+
+  /* Type */
+  --font-serif: Georgia, "Times New Roman", serif;  /* headings, titles, brand, pager */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;  /* everything else */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;  /* prompts, code */
+  --heading-weight: 500;
+  --heading-tracking: -.025em;
+  --body-size: 1.0625rem;  /* 17px */
+  --body-leading: 1.65;
+
+  /* Shape and space */
+  --radius: 1rem;        /* cards, images, callouts, quotes */
+  --sidebar: 17rem;      /* lesson list on wide screens */
+  --column: 46rem;       /* reading column. 40 to 48rem keeps lines readable */
+}

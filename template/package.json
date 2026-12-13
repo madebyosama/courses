@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "audio": "node build.mjs && .venv/bin/uv run audio.py && node build.mjs",
+    "test": "node --test",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.0",
+    "cheerio": "^1.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

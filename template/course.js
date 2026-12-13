@@ -1,0 +1,303 @@
+const $ = (q, el = document) => el.querySelector(q)
+const $$ = (q, el = document) => [...el.querySelectorAll(q)]
+
+// Five outline icons from Reicon (https://reicon.dev), MIT License, Copyright (c) 2025 REICON.
+const ICONS = {
+  left: 'M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z',
+  right: 'M13.4697 5.46967C13.7626 5.17678 14.2374 5.17678 14.5303 5.46967L20.5303 11.4697C20.8232 11.7626 20.8232 12.2374 20.5303 12.5303L14.5303 18.5303C14.2374 18.8232 13.7626 18.8232 13.4697 18.5303C13.1768 18.2374 13.1768 17.7626 13.4697 17.4697L18.1893 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H18.1893L13.4697 6.53033C13.1768 6.23744 13.1768 5.76256 13.4697 5.46967Z',
+  x: 'M18.4697 19.5303C18.7626 19.8232 19.2374 19.8232 19.5303 19.5303C19.8232 19.2374 19.8232 18.7626 19.5303 18.4697L13.0607 12L19.5303 5.53033C19.8232 5.23744 19.8232 4.76256 19.5303 4.46967C19.2374 4.17678 18.7626 4.17678 18.4697 4.46967L12 10.9393L5.53033 4.46967C5.23744 4.17678 4.76256 4.17678 4.46967 4.46967C4.17678 4.76256 4.17678 5.23744 4.46967 5.53033L10.9393 12L4.46967 18.4697C4.17678 18.7626 4.17678 19.2374 4.46967 19.5303C4.76256 19.8232 5.23744 19.8232 5.53033 19.5303L12 13.0607L18.4697 19.5303Z',
+  plus: 'M11.25 20C11.25 20.4142 11.5858 20.75 12 20.75C12.4142 20.75 12.75 20.4142 12.75 20V12.75H20C20.4142 12.75 20.75 12.4142 20.75 12C20.75 11.5858 20.4142 11.25 20 11.25H12.75V4C12.75 3.58579 12.4142 3.25 12 3.25C11.5858 3.25 11.25 3.58579 11.25 4V11.25H4C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75H11.25V20Z',
+  minus: 'M20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12Z',
+}
+
+// Light and dark. The system setting decides until the reader picks one.
+const root = document.documentElement, themeButton = $('.theme')
+const isDark = () => (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+const paintTheme = () => themeButton.setAttribute('aria-pressed', isDark())
+themeButton.onclick = () => {
+  root.dataset.theme = isDark() ? 'light' : 'dark'
+  localStorage.setItem('theme', root.dataset.theme)
+  paintTheme()
+}
+paintTheme()
+
+// Show a scrollbar only while its own area scrolls. Starts late, to ignore the jumps a page makes as it opens.
+setTimeout(() => addEventListener('scroll', ({ target }) => {
+  const el = target === document ? root : target
+  el.classList.add('scrolling')
+  clearTimeout(el.hideBar)
+  el.hideBar = setTimeout(() => el.classList.remove('scrolling'), 1000)
+}, { capture: true, passive: true }), 500)
+
+// The line along the top: how far down the page the reader is. The contents rail marks the same spot.
+const readLine = $('.progress')
+if (readLine) {
+  const marks = $$('.rail i'), links = $$('.parts a'), heads = links.map(a => $(a.hash))
+  const paintRead = () => {
+    const read = Math.min(1, scrollY / (root.scrollHeight - innerHeight || 1))
+    readLine.style.scale = `${read} 1`
+    const now = read > .999 ? heads.length - 1 : heads.findLastIndex(h => h.getBoundingClientRect().top < innerHeight * .3)
+    marks.forEach((m, i) => m.classList.toggle('on', i === now))
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
+  }
+  // A page with no headings has no contents panel.
+  const panel = $('.panel')
+  if (panel) panel.onclick = e => { if (e.target.closest('a')) panel.hidePopover() }
+  addEventListener('scroll', paintRead, { passive: true })
+  new ResizeObserver(paintRead).observe(document.body)
+}
+
+// Progress ticks. A lesson counts as done once its end scrolls into view, or its audio ends.
+const done = new Set(JSON.parse(localStorage.getItem('done') || '[]'))
+const paintTicks = () => $$('[data-slug]').forEach(a => a.classList.toggle('done', done.has(a.dataset.slug)))
+const finish = () => {
+  done.add(document.body.dataset.lesson)
+  localStorage.setItem('done', JSON.stringify([...done]))
+  paintTicks()
+}
+if ($('.pager')) new IntersectionObserver(([e]) => e.isIntersecting && finish()).observe($('.pager'))
+paintTicks()
+
+// Not scrollIntoView: that scrolls the whole page too.
+const toc = $('.toc'), here = toc && $('[aria-current]', toc)
+if (here) toc.scrollTop = here.offsetTop - toc.clientHeight / 2
+
+if ($('audio')) player($('audio'))
+lightbox($$('article a[href^="media/"]').filter(a => $('img', a)))
+
+function player(audio) {
+  // No #words means the lesson plays your own recording: no word highlighting, and its length is known only once it loads.
+  const sync = $('#words') && JSON.parse($('#words').textContent), starts = sync?.starts
+  let seconds = sync?.seconds || 0
+  const body = document.body, toggle = $('.listen'), status = $('.loading'), line = $('.timeline'), play = $('.play'), speed = $('.speed'), clock = $('.clock')
+  const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+  const article = $('article'), sentences = new Map()
+  let words, current = -1, following = true
+
+  // Must list words exactly as build.mjs does: same blocks, same order, split on whitespace.
+  const LEAF = 'p,h2,h3,h4,h5,li,figcaption,pre'
+  let count = 0
+  const findWords = () => $$(LEAF, article).filter(b => !$(LEAF, b)).flatMap(block => {
+    const list = [], nodes = [], walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+    let text = ''
+    while (walk.nextNode()) { nodes.push([text.length, walk.currentNode]); text += walk.currentNode.data }
+    const at = i => nodes.findLast(([start]) => start <= i)
+    sentences.set(block, list)
+    let ended = true
+    return [...text.matchAll(/\S+/g)].map(m => {
+      const range = new Range(), last = m.index + m[0].length - 1
+      const [a, first] = at(m.index), [b, end] = at(last)
+      range.setStart(first, m.index - a)
+      range.setEnd(end, last - b + 1)
+      if (ended) list.push({ range: range.cloneRange(), word: count })
+      else list.at(-1).range.setEnd(end, last - b + 1)
+      ended = /[.!?…][)\]"'”’]*$/.test(m[0])
+      count++
+      return range
+    })
+  })
+
+  const paint = () => {
+    const now = audio.currentTime
+    line.value = now
+    line.style.setProperty('--done', `${now / (seconds || 1) * 100}%`)
+    line.setAttribute('aria-valuetext', `${time(now)} of ${time(seconds)}`)
+    clock.textContent = `${time(now)} / ${time(seconds)}`
+    if (!starts) return
+    const i = starts.findLastIndex(s => s <= now * 100)
+    if (!body.classList.contains('listening') || i === current) return
+    current = i
+    if (i < 0) return CSS.highlights?.delete('word')
+    if (CSS.highlights) {
+      const mark = new Highlight(words[i])
+      mark.priority = 1 // above the hovered sentence
+      CSS.highlights.set('word', mark)
+    }
+    // Follow the voice, but let go as soon as the reader scrolls somewhere else.
+    const { top, bottom } = words[i].getBoundingClientRect()
+    if (top >= 0 && bottom <= innerHeight * .75) following = true
+    else if (following) goTo(words[i])
+  }
+  const goTo = word => {
+    const { top } = word.getBoundingClientRect()
+    scrollBy({ top: top - innerHeight * .3, behavior: Math.abs(top) > innerHeight * 2 ? 'instant' : 'auto' })
+  }
+  const tick = () => { paint(); if (!audio.paused) requestAnimationFrame(tick) }
+  const seek = s => { following = true; audio.currentTime = s; paint() }
+
+  for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, () => { following = false }, { passive: true })
+  // While audio is on, point at a sentence to light it up and click to hear it. Text cannot be selected then (see lesson.css).
+  const sentenceAt = e => starts && body.classList.contains('listening') && !e.target.closest('a, video') &&
+    sentences.get(e.target.closest(LEAF))?.find(({ range }) => [...range.getClientRects()].some(r =>
+      e.clientX >= r.left - 3 && e.clientX <= r.right + 3 && e.clientY >= r.top - 5 && e.clientY <= r.bottom + 5))
+  const hover = sentence => {
+    article.style.cursor = sentence ? 'pointer' : ''
+    if (sentence) CSS.highlights?.set('sentence', new Highlight(sentence.range))
+    else CSS.highlights?.delete('sentence')
+  }
+  article.addEventListener('mousemove', e => hover(sentenceAt(e)))
+  article.addEventListener('mouseleave', () => hover())
+  article.addEventListener('click', e => {
+    const sentence = sentenceAt(e)
+    if (!sentence) return
+    hover()
+    seek(starts[sentence.word] / 100 + .01)
+    audio.play()
+  })
+
+  // The file is fetched whole, once, the first time audio is turned on for this lesson.
+  let file
+  const download = async () => {
+    const url = audio.dataset.file
+    let src = url
+    // Pages opened from a folder cannot fetch, but the file is already on this computer.
+    if (location.protocol !== 'file:') {
+      const r = await fetch(url)
+      if (!r.ok) throw new Error(`audio: ${r.status}`)
+      const total = +r.headers.get('content-length'), reader = r.body.getReader(), parts = []
+      for (let got = 0, part; !(part = await reader.read()).done;) {
+        parts.push(part.value)
+        got += part.value.length
+        if (total) status.dataset.percent = `${Math.min(100, Math.round(got / total * 100))}%`
+      }
+      src = URL.createObjectURL(new Blob(parts, { type: 'audio/mp4' }))
+    }
+    await new Promise((ok, fail) => { audio.onloadedmetadata = ok; audio.onerror = fail; audio.src = src })
+    seconds ||= audio.duration
+    line.max = seconds
+  }
+  toggle.onclick = async () => {
+    const on = toggle.getAttribute('aria-pressed') !== 'true'
+    toggle.setAttribute('aria-pressed', on)
+    body.classList.toggle('audio-on', on)
+    if (!on) {
+      audio.pause()
+      body.classList.remove('listening')
+      hover()
+      CSS.highlights?.delete('word')
+      current = -1
+      return
+    }
+    if (!file) {
+      status.textContent = 'Downloading audio'
+      file = download()
+    }
+    try { await file } catch {
+      file = null
+      delete status.dataset.percent
+      status.textContent = 'The audio did not download. Turn it off and on to try again.'
+      return
+    }
+    if (toggle.getAttribute('aria-pressed') !== 'true') return // turned off again while downloading
+    if (starts) words ??= findWords()
+    getSelection().removeAllRanges()
+    body.classList.add('listening')
+    body.classList.toggle('synced', !!starts)
+    paint()
+  }
+  if (starts) $('.sync').onclick = () => { following = true; goTo(words[Math.max(current, 0)]) }
+
+  play.onclick = () => audio.paused ? audio.play() : audio.pause()
+  audio.onplay = () => { following = true; play.setAttribute('aria-label', 'Pause'); play.classList.add('on'); tick() }
+  audio.onpause = () => { play.setAttribute('aria-label', 'Play'); play.classList.remove('on') }
+  audio.onseeked = paint
+  audio.onended = finish
+  line.oninput = () => seek(+line.value)
+
+  const speeds = [1, 1.25, 1.5, 1.75, 2, .75]
+  const setSpeed = r => { audio.defaultPlaybackRate = audio.playbackRate = r; speed.textContent = `${r}×`; localStorage.setItem('speed', r) }
+  speed.onclick = () => setSpeed(speeds[(speeds.indexOf(audio.playbackRate) + 1) % speeds.length])
+  setSpeed(+localStorage.getItem('speed') || 1)
+  paint()
+}
+
+function lightbox(links) {
+  if (!links.length) return
+  const button = (name, label, icon) => `<button class="${name}" aria-label="${label}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[icon]}"/></svg></button>`
+  const box = document.createElement('dialog')
+  box.className = 'lightbox'
+  box.setAttribute('aria-label', 'Image viewer')
+  box.innerHTML = `<div class="stage"><img alt="" draggable="false"></div><p aria-live="polite"></p>
+<div class="tools">${button('out', 'Zoom out', 'minus')}${button('in', 'Zoom in', 'plus')}${button('close', 'Close', 'x')}</div>
+${button('prev', 'Previous image', 'left')}${button('forward', 'Next image', 'right')}`
+  document.body.append(box)
+  const img = $('img', box), stage = $('.stage', box), MAX = 8
+  let n = 0, scale = 1, x = 0, y = 0
+
+  // Keeps the image over the spot it opened in, so it cannot be dragged out of sight.
+  const place = (smooth = false) => {
+    const mx = img.offsetWidth * (scale - 1) / 2, my = img.offsetHeight * (scale - 1) / 2
+    x = Math.min(mx, Math.max(-mx, x))
+    y = Math.min(my, Math.max(-my, y))
+    img.style.transition = smooth ? 'transform .15s' : ''
+    img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    stage.classList.toggle('zoomed', scale > 1)
+  }
+  // The spot under (px, py) stays where it is while everything else grows around it.
+  const zoom = (to, px = stage.clientWidth / 2, py = stage.clientHeight / 2, smooth = true) => {
+    to = Math.min(MAX, Math.max(1, to))
+    const cx = px - stage.clientWidth / 2, cy = py - stage.clientHeight / 2
+    x = cx - (cx - x) * to / scale
+    y = cy - (cy - y) * to / scale
+    scale = to
+    place(smooth)
+  }
+  const show = i => {
+    n = (i + links.length) % links.length
+    scale = 1
+    place()
+    img.src = links[n].href
+    img.alt = $('img', links[n]).alt
+    const caption = links[n].closest('figure')?.querySelector('figcaption')?.textContent ?? ''
+    $('p', box).textContent = `${n + 1} of ${links.length}${caption && ` · ${caption}`}`
+    for (const d of [1, -1]) new Image().src = links[(n + d + links.length) % links.length].href
+  }
+
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    show(i)
+    box.showModal()
+  }))
+  const actions = { out: () => zoom(scale / 1.5), in: () => zoom(scale * 1.5), close: () => box.close(), prev: () => show(n - 1), forward: () => show(n + 1) }
+  for (const name in actions) $('.' + name, box).onclick = actions[name]
+  const keys = { ArrowLeft: 'prev', ArrowRight: 'forward', '+': 'in', '=': 'in', '-': 'out' }
+  box.onkeydown = e => { if (keys[e.key] && !e.metaKey && !e.ctrlKey) actions[keys[e.key]]() }
+
+  // Scroll to zoom. A trackpad pinch arrives here too, as small steps with ctrlKey set.
+  box.addEventListener('wheel', e => {
+    e.preventDefault()
+    const step = e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? .01 : .002)
+    zoom(scale * Math.exp(-Math.max(-.5, Math.min(.5, step))), e.clientX, e.clientY, false)
+  }, { passive: false })
+
+  // One finger or the mouse: drag to move, swipe to change image, tap to zoom. Two fingers: pinch.
+  const fingers = new Map()
+  let start
+  stage.onpointerdown = e => {
+    if (e.button) return
+    stage.setPointerCapture(e.pointerId)
+    fingers.set(e.pointerId, e)
+    start = fingers.size === 1 ? { x: e.clientX, y: e.clientY, onImage: e.target === img, moved: false, swipe: scale === 1 } : null
+  }
+  stage.onpointermove = e => {
+    const old = fingers.get(e.pointerId)
+    if (!old) return
+    fingers.set(e.pointerId, e)
+    if (fingers.size === 2) {
+      const other = [...fingers.values()].find(f => f.pointerId !== e.pointerId)
+      const gap = f => Math.hypot(f.clientX - other.clientX, f.clientY - other.clientY)
+      zoom(scale * gap(e) / (gap(old) || 1), (e.clientX + other.clientX) / 2, (e.clientY + other.clientY) / 2, false)
+    } else if (start) {
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) start.moved = true
+      if (scale > 1 && start.moved) { x += e.clientX - old.clientX; y += e.clientY - old.clientY; place() }
+    }
+  }
+  stage.onpointerup = stage.onpointercancel = e => {
+    if (!fingers.delete(e.pointerId) || !start || e.type === 'pointercancel') return
+    const across = e.clientX - start.x
+    if (start.swipe && Math.abs(across) > 50) show(n - Math.sign(across))
+    else if (!start.moved && !start.onImage) box.close()
+    else if (!start.moved) zoom(scale > 1 ? 1 : 2.5, e.clientX, e.clientY)
+  }
+}

@@ -1,0 +1,98 @@
+# Features
+
+Everything a course made from this template does, where it lives, and how to check it works. Nothing here needs a server, a database or an account: every page is plain HTML that also works when opened from a folder.
+
+## Home page
+
+| Feature | What the reader sees | Made by |
+|---|---|---|
+| Hero | Logo (gently floating), course title, tagline | `build.mjs` from `course.json` |
+| Levels | One section per level, its name and the logo (spins on hover). Sections alternate between the page and panel colours | `build.mjs`, `.level` in `course.css` |
+| Dark last level | The final level is always drawn in the theme's dark colours, as a finale | `.level.last` in `course.css` |
+| Lesson cards | Title, description, a level pill and a reading-time pill. Arrow and lift on hover. Cards fade up one after another | `.card` |
+| Ticks | A ✓ on every card the reader has finished | `course.js`, saved in the browser |
+| Summary card | A last section linking to the summary, if `summary.html` exists | `build.mjs` |
+
+## Lesson page, top to bottom
+
+1. **Reading progress**: a 4 px accent line along the top edge.
+2. **Sidebar** (wide screens): course name, then every level and lesson, current one highlighted, finished ones ticked. It scrolls to the current lesson on open. Under 60rem it becomes a top bar linking home.
+3. **Where you are**: "Beginner · Lesson 3 of 5".
+4. **Title**, **subtitle** (the lesson's description), **pills** (level, minutes).
+5. **The lesson** (see [content-guide.md](content-guide.md) for every element).
+6. **Useful comments from readers**, if `comments.json` has any for this lesson.
+7. **Source credit**, if the lesson has a `source` in `course.json`.
+8. **Previous and Next** cards. The first lesson's Previous goes home; the last goes to the summary, then home.
+
+## Always on screen
+
+| Feature | Detail |
+|---|---|
+| Light and dark | The round button, top right. Follows the system setting until the reader picks one, then remembers it |
+| Audio button | Headphones, top right, only on pages that have audio. Off on every page load |
+| Contents rail | Dashes on the right, one per heading, short for sub-headings, accent for where you are. Click for the list. Esc or click outside closes. Hidden under 60rem |
+| Scrollbars | Accent colour, shown only while scrolling or hovered |
+
+## Listening
+
+Two kinds of audio. A lesson has at most one.
+
+| | AI audio (synced) | Your recording |
+|---|---|---|
+| File | `course/media/<slug>.m4a` + `<slug>.json`, made by `npm run audio` | `course/media/<slug>.recording.m4a` or `.mp3`, made by you |
+| Play, pause, timeline, time, speed | Yes | Yes |
+| Each word lights up as spoken | Yes | No |
+| Point at a sentence, click to hear it from there | Yes | No |
+| Page follows the voice; sync button jumps back | Yes | No |
+| Text selectable while listening | No (clicks play sentences) | Yes |
+| After the text changes | Player hidden until `npm run audio` runs again | Keeps playing; re-record it yourself |
+
+Both: the file downloads only when the reader turns audio on, with a percentage; the speed (1× to 2×, and 0.75×) is remembered; reaching the end ticks the lesson as finished.
+
+## Pictures and video
+
+- **Image viewer**: click any lesson image. Arrow keys or swipe move between images; scroll, pinch, +/− or a click zoom; drag to look around; Esc closes. Shows "2 of 7 · caption".
+- **Image sizes** are read from the files and written into the page, so nothing jumps while images load.
+- **Lazy loading**: images and videos load only when needed.
+- **Video**: native player, nothing downloads until play is pressed.
+- **YouTube or Vimeo embeds**: allowed as an `<iframe>`, shown 16:9.
+
+## Progress
+
+A lesson counts as finished when the reader reaches its Previous/Next cards, or its audio ends. Progress stays in that browser (localStorage). No accounts.
+
+## Password (online only)
+
+On Vercel, every page, image, video and audio file is behind one password per course. The password page uses the course's own title, logo and colours. A browser stays signed in for 30 days. Changing the password signs everyone out. With no password set, the site stays closed. See [development.md](development.md#publish-online).
+
+## Checks the build runs
+
+The build stops, with a message saying what to fix, if:
+
+- `course.json` is missing a title, a level, a lesson file, or has a bad or repeated slug
+- a file in `lessons/` is not in `course.json`
+- a lesson uses a tag or attribute that is not allowed, or an `<h1>`
+- an image is not in `course/media/`, or has no `alt`
+- a video is not in `course/media/`, or an iframe has no `https` address or title
+- a link points to a lesson or file that does not exist
+- the summary is missing a lesson
+- a lesson's AI audio has a different word count from its text
+
+It also lists media files no page uses, and lessons without up-to-date audio.
+
+## Accessibility
+
+- Every text link is underlined. Focus is always visible (accent ring).
+- Every image needs alt text (enforced). Buttons have labels. The page has landmarks (`nav`, `main`) and the current lesson is marked for screen readers.
+- Motion stops for readers who ask for reduced motion.
+- The theme's colours must keep 4.5:1 contrast; [design-system.md](design-system.md#check-contrast) shows how to check.
+
+## Left out on purpose
+
+Add one only if the owner asks. Each is noted in [questions.md](questions.md).
+
+- Search across lessons (the browser's find works within a page)
+- Copy buttons on prompts
+- Quizzes and certificates
+- Accounts and progress across devices
+- Word highlighting for human recordings

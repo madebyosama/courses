@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title>How the template builds a course</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c96442"/></marker>
+  </defs>
+  <rect width="960" height="440" fill="#f5f4ed"/>
+  <g font-size="19" fill="#5e5d59">
+    <rect x="40" y="50" width="250" height="92" rx="16" fill="#fff" stroke="#e5b89c" stroke-width="1.5"/>
+    <text x="64" y="88" font-family="Georgia, serif" font-size="27" fill="#141413">Your content</text>
+    <text x="64" y="118">course.json + lessons/</text>
+    <rect x="40" y="174" width="250" height="92" rx="16" fill="#fff" stroke="#e5b89c" stroke-width="1.5"/>
+    <text x="64" y="212" font-family="Georgia, serif" font-size="27" fill="#141413">Your design</text>
+    <text x="64" y="242">theme.css + brand/</text>
+    <rect x="40" y="298" width="250" height="92" rx="16" fill="#fff" stroke="#e5b89c" stroke-width="1.5"/>
+    <text x="64" y="336" font-family="Georgia, serif" font-size="27" fill="#141413">Your media</text>
+    <text x="64" y="366">course/media/</text>
+  </g>
+  <g fill="none" stroke="#c96442" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M290 96C330 96 335 200 372 214"/>
+    <path d="M290 220H372"/>
+    <path d="M290 344C330 344 335 240 372 226"/>
+    <path d="M600 220H668"/>
+  </g>
+  <rect x="366" y="146" width="228" height="148" rx="74" fill="#c96442"/>
+  <text x="480" y="212" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fff">npm run build</text>
+  <text x="480" y="242" text-anchor="middle" font-size="19" fill="#fff">checks every tag, link,</text>
+  <text x="480" y="262" text-anchor="middle" font-size="19" fill="#fff">image and audio file</text>
+  <rect x="676" y="130" width="244" height="180" rx="16" fill="#141413"/>
+  <rect x="696" y="152" width="60" height="136" rx="8" fill="#30302e"/>
+  <rect x="772" y="158" width="124" height="14" rx="7" fill="#faf9f5"/>
+  <rect x="772" y="186" width="96" height="8" rx="4" fill="#b0aea5"/>
+  <rect x="772" y="204" width="116" height="8" rx="4" fill="#b0aea5"/>
+  <rect x="772" y="222" width="84" height="8" rx="4" fill="#b0aea5"/>
+  <rect x="772" y="246" width="124" height="30" rx="8" fill="#d97757"/>
+  <text x="798" y="350" text-anchor="middle" font-family="Georgia, serif" font-size="27" fill="#141413">The course</text>
+  <text x="798" y="378" text-anchor="middle" font-size="19" fill="#5e5d59">course/, ready to open or host</text>
+</svg>

@@ -1,0 +1,144 @@
+// Opens the built course in Chrome and checks every reader feature still works, on every page, in light and dark,
+// on a wide screen and a phone. Saves screenshots to check/ so a person (or Claude) can look at the design.
+// Run after npm run build: npm run check. Needs Google Chrome or Chromium, or set CHROME=/path/to/chrome.
+import { chromium } from 'playwright-core'
+import { createServer } from 'node:http'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { extname } from 'node:path'
+import assert from 'node:assert/strict'
+
+const OUT = 'course/', SHOTS = 'check/'
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.json': 'application/json', '.woff2': 'font/woff2' }
+
+// The password page, as Vercel would show it. Styled by the course's own stylesheet.
+process.env.COURSE_PASSWORD = 'check'
+const { default: middleware } = await import('./middleware.js')
+const lock = await (await middleware(new Request('https://x.test/'))).text()
+
+// Served over http, not opened from the folder, so audio downloads the way it does online.
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1) || 'index.html'
+  if (path === 'lock.html') return res.end(lock)
+  try {
+    const body = readFileSync(OUT + path)
+    res.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream', 'Content-Length': body.length }).end(body)
+  } catch { res.writeHead(404).end() }
+}).listen(0)
+const BASE = `http://localhost:${server.address().port}/`
+
+rmSync(SHOTS, { recursive: true, force: true })
+mkdirSync(SHOTS)
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' })
+  .catch(() => chromium.launch({ executablePath: '/usr/bin/chromium' }))
+const errors = [], passed = []
+const ok = m => { passed.push(m); console.log('ok  ' + m) }
+async function open(path, { width = 1400, height = 900, scheme = 'light' } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme })
+  page.on('pageerror', e => errors.push(`${path}: ${e.message}`))
+  page.on('console', m => m.type() === 'error' && errors.push(`${path}: ${m.text()}`))
+  page.on('response', r => r.status() >= 400 && errors.push(`${path}: ${r.status()} ${r.url()}`))
+  await page.goto(BASE + path)
+  return page
+}
+
+try {
+  const pages = readdirSync(OUT).filter(f => f.endsWith('.html'))
+  const course = JSON.parse(readFileSync('course.json', 'utf8'))
+  const lessons = course.levels.flatMap(l => l.lessons)
+
+  // Every page: no errors, nothing wider than a phone, screenshots in both themes.
+  for (const f of pages) for (const scheme of ['light', 'dark']) for (const [size, width, height] of [['wide', 1400, 900], ['phone', 390, 844]]) {
+    const p = await open(f, { width, height, scheme })
+    await p.waitForTimeout(700) // let the cards finish fading in
+    assert(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${f} (${size}, ${scheme}): something is wider than the screen`)
+    if (size === 'wide' || f === 'index.html' || f === pages.find(x => x !== 'index.html')) await p.screenshot({ path: `${SHOTS}${f.replace('.html', '')}-${size}-${scheme}.png`, fullPage: size === 'wide' && f === 'index.html' })
+    await p.close()
+  }
+  ok(`${pages.length} pages fit a phone and a wide screen, in light and dark`)
+
+  let p = await open('index.html')
+  assert.equal(await p.locator('.card').count(), lessons.length + (pages.includes('summary.html') ? 1 : 0))
+  ok('home page lists every lesson')
+
+  // A lesson with AI audio: words light up, a click on a sentence jumps there.
+  const synced = []
+  for (const f of pages) if (readFileSync(OUT + f, 'utf8').includes('id="words"')) synced.push(f)
+  if (synced.length) {
+    p = await open(synced[0])
+    await p.click('.listen')
+    await p.waitForSelector('body.listening.synced', { timeout: 15000 })
+    await p.click('.play')
+    await p.waitForTimeout(2000)
+    const s = await p.evaluate(() => ({ time: document.querySelector('audio').currentTime, word: CSS.highlights.has('word') }))
+    assert(s.time > .5 && s.word, `${synced[0]}: audio did not play or no word lit up`)
+    await p.screenshot({ path: SHOTS + 'audio-synced.png' })
+    const last = await p.locator('article :is(p, li)').last().boundingBox()
+    await p.mouse.wheel(0, last.y - 400)
+    await p.waitForTimeout(300)
+    const target = await p.locator('article :is(p, li)').last().boundingBox()
+    await p.mouse.click(target.x + 10, target.y + target.height / 2)
+    await p.waitForTimeout(300)
+    assert(await p.evaluate(t => document.querySelector('audio').currentTime > t + 1, s.time), `${synced[0]}: clicking a sentence did not move the audio`)
+    ok(`AI audio plays, lights up words and follows clicks (${synced.length} pages have it)`)
+  } else console.log('--  no page has AI audio yet (npm run audio)')
+
+  // A lesson with a recording: plays, no highlighting.
+  const recorded = pages.find(f => /\.recording\.(m4a|mp3)"/.test(readFileSync(OUT + f, 'utf8')))
+  if (recorded) {
+    p = await open(recorded)
+    await p.click('.listen')
+    await p.waitForSelector('body.listening', { timeout: 15000 })
+    await p.click('.play')
+    await p.waitForTimeout(1500)
+    const r = await p.evaluate(() => ({ time: document.querySelector('audio').currentTime, max: +document.querySelector('.timeline').max, synced: document.body.classList.contains('synced') }))
+    assert(r.time > .5 && r.max > 0 && !r.synced, `${recorded}: the recording did not play`)
+    await p.screenshot({ path: SHOTS + 'audio-recording.png' })
+    ok('recording plays without highlighting')
+  }
+
+  // Image viewer, on the first page with pictures.
+  const pictured = pages.find(f => /<article[\s\S]*<a href="media\/[^"]+"><img/.test(readFileSync(OUT + f, 'utf8')))
+  if (pictured) {
+    p = await open(pictured)
+    await p.locator('article a:has(> img)').first().click()
+    assert(await p.evaluate(() => document.querySelector('.lightbox').open), `${pictured}: the image viewer did not open`)
+    await p.waitForTimeout(300)
+    await p.screenshot({ path: SHOTS + 'image-viewer.png' })
+    await p.keyboard.press('Escape')
+    assert(!(await p.evaluate(() => document.querySelector('.lightbox').open)))
+    ok('image viewer opens and closes')
+  }
+
+  // Contents, theme and ticks, on the first lesson.
+  p = await open(lessons[0].slug + '.html')
+  if (await p.locator('.rail').count()) {
+    await p.click('.rail')
+    assert(await p.evaluate(() => document.querySelector('#contents').matches(':popover-open')))
+    await p.screenshot({ path: SHOTS + 'contents.png' })
+    await p.keyboard.press('Escape')
+    ok('contents panel opens')
+  }
+  await p.click('.theme')
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark')
+  await p.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await p.waitForTimeout(500)
+  assert((await p.evaluate(() => localStorage.getItem('done') ?? '')).includes(lessons[0].slug))
+  ok('theme button works, and reaching the end ticks the lesson')
+
+  for (const scheme of ['light', 'dark']) {
+    p = await open('lock.html', { width: 1000, height: 700, scheme })
+    await p.screenshot({ path: `${SHOTS}password-${scheme}.png` })
+  }
+  ok('password page renders')
+} catch (e) {
+  errors.push(e.message)
+} finally {
+  await browser.close()
+  server.close()
+}
+writeFileSync(SHOTS + 'result.txt', [...passed.map(m => 'ok  ' + m), ...errors.map(m => 'ERR ' + m)].join('\n') + '\n')
+if (errors.length) {
+  console.log('\nPROBLEMS:\n' + errors.join('\n'))
+  process.exit(1)
+}
+console.log(`\nall checks passed. Look at the screenshots in ${SHOTS}`)
